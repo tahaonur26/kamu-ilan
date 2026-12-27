@@ -1,7 +1,7 @@
 {
- "no": 8.1,
- "hemen": false,
- "metin": "Deneme bildirimi: dokun, yenilikler uygulamanın en üstünde açılsın.",
+ "no": 8.2,
+ "hemen": true,
+ "metin": "Deneme: dokun, yenilikler ayrı bir pencerede açılsın.",
  "liste": [
   "Yeni çıkan ilanlarda \"Yeni\" yazar, listenin üstündeki düğmeyle yalnızca onları görebilirsin.",
   "Profilim bölümünden eşin veya kardeşin için ayrı kişi ekleyebilirsin.",
