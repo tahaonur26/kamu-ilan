@@ -1,11 +1,9 @@
 {
- "no": 8.2,
+ "no": 9,
  "hemen": false,
- "metin": "Deneme: dokun, yenilikler ayrı bir pencerede açılsın.",
+ "metin": "Risk renklerinin yanında artık puanının tabandan ne kadar yüksek veya düşük olduğu yazıyor.",
  "liste": [
-  "Yeni çıkan ilanlarda \"Yeni\" yazar, listenin üstündeki düğmeyle yalnızca onları görebilirsin.",
-  "Profilim bölümünden eşin veya kardeşin için ayrı kişi ekleyebilirsin.",
-  "İlanı açınca sağ üstteki Paylaş ile WhatsApp'tan gönderebilirsin.",
-  "Yanlış bilgi görürsen ilanın altındaki \"Hatalı bilgiyi bildir\" ile yazabilirsin."
+  "Risk renklerinin yanında puanının geçmiş tabandan kaç puan yüksek veya düşük olduğu yazıyor.",
+  "Güvenli sayılmak için artık en az 5 puan fark gerekiyor. Bu yüzden bazı ilanların rengi değişmiş olabilir."
  ]
 }
