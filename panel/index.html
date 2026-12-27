@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kamu İlan indirme paneli</title><meta name="description" content="Android indirme sayıları."><meta name="robots" content="noindex">
+<link rel="icon" href="../www/simge-192.png"><link rel="apple-touch-icon" href="../www/simge-180.png"><link rel="stylesheet" href="../www/yazi.css">
+<style>
+:root{--bg:#eef2ff;--ink:#10162b;--soft:#535c7c;--card:#fff;--blue:#1240e0;--on:#fff;--line:#d5dcf5}
+@media(prefers-color-scheme:dark){:root{--bg:#0a0d18;--ink:#edf0fc;--soft:#a9b2d0;--card:#151a2c;--blue:#9db3ff;--on:#0a0d18;--line:#2a3150}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif}
+header{background:#1240e0;color:#fff;padding:32px 20px}header>*,main{max-width:680px;margin:auto}main{padding:20px}
+h1{font-size:32px;line-height:1.1}h2{font-size:21px;margin:0 0 8px}p{margin:8px 0}header p{max-width:680px;margin:8px auto 0}
+section{background:var(--card);border-radius:18px;padding:18px;margin:0 0 14px}a{color:var(--blue)}.soft{color:var(--soft);font-size:15px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:0;border-radius:14px;background:var(--blue);color:var(--on);font:600 17px Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.num{font-size:64px;font-weight:700;line-height:1}ol{padding-left:22px;margin:8px 0}li{margin:6px 0}
+.row{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:10px 0}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style></head><body>
+<header><h1>İndirme paneli</h1><p>Android dosyasının GitHub'dan kaç kez indirildiği.</p></header>
+<main>
+<section aria-live="polite"><h2>Toplam Android indirmesi</h2><div class="num" id="top">…</div><p id="fark" class="soft"></p><p><button class="btn" id="yenile">Yenile</button></p><p id="durum" class="soft"></p></section>
+<section id="surumler" hidden><h2>Sürümlere göre</h2><div id="liste"></div></section>
+<section><h2>iPhone ve web ziyaretleri</h2><p id="ziyaret">Ziyaret sayacı henüz bağlı değil.</p></section>
+<p class="soft">Aynı kişi iki kez indirirse iki sayılır. Dosyayı birbirine gönderenler sayılmaz. Bu sayfada kimin indirdiği görünmez.</p>
+</main>
+<script>
+const $=i=>document.getElementById(i),sayi=n=>n.toLocaleString('tr-TR');
+let ilk=null;try{ilk=JSON.parse(localStorage.getItem('kie-panel'))}catch{}
+async function oku(){
+ $('yenile').disabled=true;$('durum').textContent='Okunuyor…';
+ try{
+  const r=await fetch('https://api.github.com/repos/tahaonur26/kamu-ilan/releases?per_page=100',{cache:'no-store'});
+  if(r.status===403||r.status===429)throw new Error('GitHub kısa süreliğine sınır koydu. Bir saat sonra tekrar dene.');
+  if(!r.ok)throw new Error('Sayılar okunamadı. Tekrar dene.');
+  const L=(await r.json()).map(x=>({ad:x.name||x.tag_name,t:x.published_at,n:x.assets.filter(a=>a.name.endsWith('.apk')).reduce((s,a)=>s+a.download_count,0),v:x.assets.some(a=>a.name.endsWith('.apk'))})).filter(x=>x.v);
+  const T=L.reduce((s,x)=>s+x.n,0);$('top').textContent=sayi(T);
+  $('fark').textContent=!L.length?'Android dosyası GitHub’a henüz eklenmedi. Eklenince sayım başlar.':ilk&&ilk.n<=T?'Son bakışından beri +'+sayi(T-ilk.n)+' ('+new Date(ilk.t).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+').':'';
+  $('surumler').hidden=!L.length;$('liste').replaceChildren(...L.map(x=>{const d=document.createElement('div');d.className='row';const a=document.createElement('span'),b=document.createElement('b');a.textContent=x.ad+' · '+new Date(x.t).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});b.textContent=sayi(x.n);d.append(a,b);return d}));
+  if(L.length)try{localStorage.setItem('kie-panel',JSON.stringify({n:T,t:Date.now()}))}catch{}
+  $('durum').textContent='Okundu: '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+ }catch(e){if($('top').textContent==='…')$('top').textContent='–';$('durum').textContent=e instanceof TypeError?'İnternet bağlantısı yok. Tekrar dene.':e.message}
+ $('yenile').disabled=false;
+}
+$('yenile').onclick=oku;oku();
+</script></body></html>
