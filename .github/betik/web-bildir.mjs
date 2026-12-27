@@ -1,4 +1,5 @@
 // Ana ekrana eklenen web sürümünü (iPhone) kullananlara yeni ilan ve yenilik bildirimi gönderir.
+// Kurulum: Firestore kuralları firebase/firestore.rules, sunucu anahtarı FIREBASE_SUNUCU gizli bilgisinde.
 // Yenilik duyurmak için www/surum.json içinde no artırılır ve metin yazılır. Gece 22.00-08.00 arası bekler.
 import { readFileSync } from 'node:fs';
 import { createSign } from 'node:crypto';
