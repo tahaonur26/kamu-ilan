@@ -1,6 +1,6 @@
 {
  "no": 8.2,
- "hemen": true,
+ "hemen": false,
  "metin": "Deneme: dokun, yenilikler ayrı bir pencerede açılsın.",
  "liste": [
   "Yeni çıkan ilanlarda \"Yeni\" yazar, listenin üstündeki düğmeyle yalnızca onları görebilirsin.",
