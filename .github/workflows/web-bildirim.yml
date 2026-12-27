@@ -2,7 +2,7 @@ name: iPhone bildirimi
 on:
   push:
     branches: [main]
-    paths: ['www/ilanlar.json', '.github/betik/web-bildir.mjs', '.github/workflows/web-bildirim.yml']
+    paths: ['www/ilanlar.json', 'www/surum.json', '.github/betik/web-bildir.mjs', '.github/workflows/web-bildirim.yml']
   schedule:
     - cron: '23 5 * * *' # 08.23, gece bekleyenler
   workflow_dispatch:

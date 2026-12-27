@@ -1,4 +1,5 @@
-// Ana ekrana eklenen web sürümünü (iPhone) kullananlara yeni ilan bildirimi gönderir. Gece 22.00-08.00 arası bekler.
+// Ana ekrana eklenen web sürümünü (iPhone) kullananlara yeni ilan ve yenilik bildirimi gönderir.
+// Yenilik duyurmak için www/surum.json içinde no artırılır ve metin yazılır. Gece 22.00-08.00 arası bekler.
 import { readFileSync } from 'node:fs';
 import { createSign } from 'node:crypto';
 import webpush from 'web-push';
@@ -32,20 +33,23 @@ if ((await fs('/ayar/acik'))?.fields.k.stringValue !== vapid.publicKey) await ya
 const an = process.env.AN ? new Date(process.env.AN) : new Date(), saat = +an.toLocaleString('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', hour12: false }), bugun = an.toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' });
 const L = JSON.parse(readFileSync(process.env.LISTE || 'www/ilanlar.json', 'utf8')), once = await fs('/ayar/durum');
 const eski = new Set(once ? JSON.parse(once.fields.ilanlar.stringValue) : []), yeni = L.filter(x => !eski.has(x.id) && x.son >= bugun);
-const kaydet = () => yaz('/ayar/durum', { ilanlar: JSON.stringify([...new Set([...eski, ...L.map(x => x.id)])]) });
+const S = JSON.parse(readFileSync(process.env.SURUM || 'www/surum.json', 'utf8')), yenilik = once && S.no > +once.fields.surum.stringValue && S.metin;
+const kaydet = () => yaz('/ayar/durum', { surum: String(S.no), ilanlar: JSON.stringify([...new Set([...eski, ...L.map(x => x.id)])]) });
 if (!once) { await kaydet(); console.log('İlk çalışma: mevcut ilanlar kaydedildi, bildirim gönderilmedi.'); process.exit(0); }
-if (!yeni.length) { console.log('Yeni ilan yok.'); process.exit(0); }
-if (saat >= 22 || saat < 8) { console.log(`${yeni.length} yeni ilan sabah bildirilecek.`); process.exit(0); }
+if (!yeni.length && !yenilik) { console.log('Yeni ilan veya yenilik yok.'); process.exit(0); }
+if (saat >= 22 || saat < 8) { console.log(`${yeni.length} yeni ilan${yenilik ? ' ve yenilik' : ''} sabah bildirilecek.`); process.exit(0); }
 await kaydet(); // önce kaydet: yarıda kalırsa aynı ilan ikinci kez bildirilmesin
 const m = yeni.slice(0, 3).map(x => `${x.k}: ${x.b}`).join('\n') + (yeni.length > 3 ? `\nve ${yeni.length - 3} ilan daha` : '');
-const govde = JSON.stringify({ b: yeni.length === 1 ? 'Yeni kamu ilanı' : `${yeni.length} yeni kamu ilanı`, m, t: yeni[0].id });
+const govdeler = [];
+if (yeni.length) govdeler.push({ b: yeni.length === 1 ? 'Yeni kamu ilanı' : `${yeni.length} yeni kamu ilanı`, m, t: yeni[0].id });
+if (yenilik) govdeler.push({ b: 'Kamu İlan yenilendi', m: S.metin, t: 'surum' });
 const A = []; let s = '';
 do { const r = await fs('/aboneler?pageSize=300' + (s && '&pageToken=' + encodeURIComponent(s))); A.push(...(r.documents || [])); s = r.nextPageToken } while (s);
 let ok = 0, silinen = 0, hata = 0;
 for (let i = 0; i < A.length; i += 20) await Promise.all(A.slice(i, i + 20).map(async d => {
   const f = d.fields, e = f.e?.stringValue || ''; if (!HEDEF.test(e)) return;
-  try { await webpush.sendNotification({ endpoint: e, keys: { p256dh: f.p.stringValue, auth: f.a.stringValue } }, govde, { vapidDetails: vapid, TTL: 43200, urgency: 'high', timeout: 15000 }); ok++ }
+  try { for (const g of govdeler) await webpush.sendNotification({ endpoint: e, keys: { p256dh: f.p.stringValue, auth: f.a.stringValue } }, JSON.stringify(g), { vapidDetails: vapid, TTL: 43200, urgency: 'high', timeout: 15000 }); ok++ }
   catch (x) { if (x.statusCode === 404 || x.statusCode === 410) { await fs('/aboneler/' + d.name.split('/').pop(), { method: 'DELETE' }); silinen++ } else { hata++; console.log('Gönderilemedi:', x.statusCode || x.code || x.name) } }
 }));
-console.log(`${yeni.length} yeni ilan. Gönderildi: ${ok}, silinen eski kayıt: ${silinen}, hata: ${hata}`);
+console.log(`${yeni.length} yeni ilan${yenilik ? ', 1 yenilik' : ''}. Gönderilen kişi: ${ok}, silinen eski kayıt: ${silinen}, hata: ${hata}`);
 process.exit(hata && !ok ? 1 : 0);

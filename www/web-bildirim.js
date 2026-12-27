@@ -42,6 +42,6 @@
   if (var_ && ana) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
     if (Notification.permission === 'granted') abone().catch(() => {});
-    else if (!bekle()) Notification.permission === 'denied' ? kutu(...KAPALI) : kutu('Yeni ilanlardan haberin olsun', 'Yeni kamu ilanı çıkınca telefonuna bildirim gelsin.', 'Bildirimleri aç');
+    else if (!bekle()) Notification.permission === 'denied' ? kutu(...KAPALI) : kutu('Yeni ilanlardan haberin olsun', 'Yeni kamu ilanı çıkınca ve uygulama yenilenince telefonuna bildirim gelsin.', 'Bildirimleri aç');
   } else if (ios && !bekle()) kutu('Bildirim almak ister misin?', ana ? 'Bunun için iPhone\'unu iOS 16.4 veya üstüne güncelle.' : 'Safari\'de Paylaş düğmesine, sonra Ana Ekrana Ekle\'ye dokun. Uygulamayı ana ekrandaki simgeden açınca bildirimleri açabilirsin.');
 })();
