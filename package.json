@@ -1,0 +1,23 @@
+{
+  "name": "kamu-ilan-eslestirici",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KPSS ve İŞKUR kamu ilanlarını adayın şartlarıyla eşleştiren uygulama",
+  "scripts": {
+    "esitle": "cap sync",
+    "android": "cap open android",
+    "ios": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor-firebase/messaging": "^9.0.0",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "@fontsource/barlow": "^6.0.1",
+    "@fontsource/barlow-semi-condensed": "^6.0.1",
+    "typescript": "^7.1.2"
+  }
+}

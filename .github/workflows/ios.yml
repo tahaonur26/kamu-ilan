@@ -1,0 +1,54 @@
+name: iPhone paketi (App Store)
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  derle:
+    runs-on: macos-26
+    env:
+      IMZA_VAR: ${{ secrets.APPLE_ANAHTAR != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - name: Liste adresi ve iletişim
+        env:
+          DEPO: ${{ github.repository }}
+          DAL: ${{ github.event.repository.default_branch }}
+          EPOSTA: ${{ vars.ILETISIM_EPOSTA }}
+        run: node .github/betik/hazirla.mjs
+      - name: Firebase
+        env:
+          FIREBASE: ${{ secrets.FIREBASE_IOS }}
+        run: |
+          if [ -n "$FIREBASE" ]; then
+            printf '%s' "$FIREBASE" > ios/App/App/GoogleService-Info.plist
+            sudo gem install xcodeproj --no-document && ruby .github/betik/ios-bildirim.rb
+          else
+            echo "::warning::Firebase bilgisi yok, bu paket bildirim almaz."
+            npm uninstall @capacitor-firebase/messaging
+          fi
+      - run: npx cap sync ios
+      - name: Derleme denemesi (Apple bilgisi yoksa)
+        if: env.IMZA_VAR != 'true'
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - name: İmzala ve App Store Connect'e yükle
+        if: env.IMZA_VAR == 'true'
+        env:
+          APPLE_ANAHTAR: ${{ secrets.APPLE_ANAHTAR }}
+          ANAHTAR_ID: ${{ secrets.APPLE_ANAHTAR_ID }}
+          VEREN_ID: ${{ secrets.APPLE_VEREN_ID }}
+          TAKIM: ${{ secrets.APPLE_TAKIM_ID }}
+        run: |
+          K="$RUNNER_TEMP/anahtar.p8"; printf '%s\n' "$APPLE_ANAHTAR" > "$K"
+          KIMLIK=(-allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$ANAHTAR_ID" -authenticationKeyIssuerID "$VEREN_ID")
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" archive DEVELOPMENT_TEAM="$TAKIM" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=${{ github.run_number }} "${KIMLIK[@]}"
+          cat > "$RUNNER_TEMP/secenek.plist" <<P
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>$TAKIM</string><key>signingStyle</key><string>automatic</string></dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/secenek.plist" -exportPath "$RUNNER_TEMP/cikti" "${KIMLIK[@]}"
+          rm -f "$K"

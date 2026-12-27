@@ -1,0 +1,20 @@
+name: Yeni ilan bildirimi
+on:
+  push:
+    paths: ['www/ilanlar.json']
+permissions:
+  contents: read
+concurrency: { group: bildirim }
+jobs:
+  gonder:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node .github/betik/bildir.mjs
+        env:
+          ONCEKI: ${{ github.event.before }}
+          FIREBASE_SUNUCU: ${{ secrets.FIREBASE_SUNUCU }}

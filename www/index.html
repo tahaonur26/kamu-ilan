@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kamu İlan Eşleştirici</title>
+<link rel="stylesheet" href="yazi.css">
+<script src="ayar.js"></script>
+<style>
+/* Fikir: KPSS optik formu. Pembe zemin, kurşun kalem dolgulu yuvarlaklar. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0b14);--ink:light-dark(#2b1520,#fbe9ef);--soft:light-dark(#6d4757,#d3a9b9);--pink:light-dark(#fbd3de,#4a1a2f);--line:light-dark(#e58fa8,#8d4460);--rose:light-dark(#b3124f,#ff9dbb);--on:light-dark(#fff,#1d0b14);--field:light-dark(#fff,#2a101d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{--ust:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--alt:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:var(--ust);background:var(--pink);z-index:9}header{padding-top:calc(var(--ust) + 24px)!important}footer{padding-bottom:calc(var(--alt) + 32px)!important}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,50px)}h2{font-size:26px}h3{font-size:21px;line-height:1.2}
+p{margin:0}a{color:var(--rose)}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:22px;border:1.5px solid var(--rose);background:none;color:var(--rose);padding:0 18px;font-weight:600}
+button.go{background:var(--rose);color:var(--on)}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#top{background:var(--pink)}
+#top .lead{max-width:60ch;margin-top:12px}
+form{margin-top:24px;display:grid;gap:22px}
+fieldset{border:0;margin:0;padding:0}
+legend,label.f>span{font-weight:600;padding:0;margin-bottom:6px;display:block}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px}
+.g3{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+input:not([type=radio],[type=checkbox]),select{width:100%;height:46px;border:1.5px solid var(--line);border-radius:6px;background:var(--field);padding:0 12px;font-size:16px}
+small{color:var(--soft);font-size:14px;display:block;margin-top:4px}
+.opt{display:flex;flex-wrap:wrap;gap:4px 18px}
+.opt label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.opt input{appearance:none;width:26px;height:26px;margin:0;border:2px solid var(--rose);border-radius:50%;background:var(--field);flex:none}
+.opt input:checked{background:var(--ink);box-shadow:inset 0 0 0 3px var(--field)}
+.col{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}.col small{margin:0}
+summary{cursor:pointer;font-weight:600;color:var(--rose);min-height:44px;display:flex;align-items:center}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#ozet .num{font:700 clamp(72px,17vw,132px)/.9 "Barlow Semi Condensed",sans-serif;color:var(--rose)}
+#belF{margin:20px 0}#ozet .row{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:end}
+#ozet #ozetP{margin-bottom:0}#ozet p{margin:14px 0 18px;max-width:64ch}
+#msg{font-weight:600}
+#nasil p,#nasil li{max-width:70ch}#nasil ul{padding:0;list-style:none}#nasil li{margin:8px 3px}
+</style>
+<header id="top" class="band"><div class="in">
+<div id="kayit">
+<h1>Şartlarını gir, sana uyan kamu ilanını gör</h1>
+<p class="lead">Bilgilerin KPSS'li ve KPSS'siz <b id="toplam">açık</b> ilanla karşılaştırılır. KPSS'ye girmediysen puanları boş bırak.</p>
+<form id="form" novalidate>
+<fieldset><legend>En son bitirdiğin okul</legend><div class="opt">
+<label><input type="radio" name="edu" id="edu1" value="1">İlköğretim</label><label><input type="radio" name="edu" id="edu2" value="2">Ortaöğretim (lise)</label><label><input type="radio" name="edu" id="edu3" value="3">Ön lisans</label><label><input type="radio" name="edu" id="edu4" value="4">Lisans</label><label><input type="radio" name="edu" id="edu5" value="5">Yüksek lisans / doktora</label></div></fieldset>
+<div class="g">
+<label class="f" id="liseW" hidden><span>Ortaöğretim (lise) alanın</span><select id="liseA"></select></label>
+<label class="f" id="bolumW"><span id="bolumT">Bölüm veya program</span><input id="bolum" list="bolumler" placeholder="Örn. İşletme"><small>Birden çok diploman varsa virgülle ayır</small></label><datalist id="bolumler"></datalist>
+<label class="f"><span>Doğum tarihi (zorunlu)</span><input id="dogum" type="date" required min="1945-01-01" max="2010-12-31"><small>Yaş şartına uymadığın ilanlar kendiliğinden devre dışı kalır</small></label>
+<label class="f"><span>Kayıtlı adresinin ili</span><select id="il"></select><small>Nüfus kaydındaki adresin. İkamet şartı buna göre hesaplanır</small></label>
+<label class="f"><span>Kayıtlı adresinin ilçesi</span><input id="ilce" list="ilceler" autocomplete="off" placeholder="Örn. Çankaya"></label><datalist id="ilceler"></datalist>
+</div>
+<fieldset><legend>Cinsiyet</legend><div class="opt"><label><input type="radio" name="cins" id="cinsE" value="E">Erkek</label><label><input type="radio" name="cins" id="cinsK" value="K">Kadın</label></div><small>Bazı kadrolar yalnızca erkek ya da kadın adaylara açık.</small></fieldset>
+<fieldset><legend>KPSS puanların</legend><div class="g3">
+<label class="f"><span>P3 lisans</span><input id="P3" type="number" inputmode="decimal" min="0" max="100" step="any"></label>
+<label class="f"><span>P93 ön lisans</span><input id="P93" type="number" inputmode="decimal" min="0" max="100" step="any"></label>
+<label class="f"><span>P94 ortaöğretim (lise)</span><input id="P94" type="number" inputmode="decimal" min="0" max="100" step="any"></label>
+<label class="f"><span>Sınav yılı</span><select id="yil"><option value="2026">2026</option><option value="2025">2025</option></select></label></div>
+<details><summary>A grubu puanları</summary><div class="g3" id="agrup"></div></details></fieldset>
+<div class="g">
+<label class="f"><span>Yabancı dil puanı (YDS vb.)</span><input id="dil" type="number" inputmode="decimal" min="0" max="100" step="any"></label>
+<label class="f"><span>Boy (cm)</span><input id="boy" type="number" inputmode="numeric" min="120" max="230"></label>
+<label class="f"><span>Özel güvenlik kimlik kartı</span><select id="guv"><option value="">Yok</option><option value="silahsiz">Silahsız</option><option value="silahli">Silahlı</option></select></label>
+</div>
+<fieldset><legend>Ehliyet sınıfların</legend><div class="opt" id="ehlL"></div></fieldset>
+<fieldset><legend>Sertifika ve belgelerin</legend><small>Listede açık ilanların resmî metinlerinde şart koşulan belgeler var. Sahip olduklarını işaretle.</small><div class="opt col" id="belL"></div></fieldset>
+<fieldset><legend>SGK kaydıyla gösterebildiğin deneyim (yıl)</legend><div class="g3" id="denL"></div><small>90 gün için 0,25 yaz.</small></fieldset>
+<div class="act"><button class="go">Kaydet ve eşleştir</button><button type="button" id="vazgec" hidden>Vazgeç</button></div>
+<small id="gizli">Bilgilerin telefonundan çıkmaz. T.C. kimlik numarası, telefon veya adres istenmez.</small>
+</form>
+</div>
+<div id="ozet" hidden>
+<div class="row"><div class="num" id="nU">0</div><h1>ilan bilinen şartlarına uyuyor</h1></div>
+<p id="ozetP"></p>
+<p id="ozetB"></p>
+<div class="act" id="ozR" style="margin-bottom:18px"></div>
+<div class="act"><button class="go" id="belAc" aria-expanded="false" aria-controls="belF">Sertifikalarımı güncelle</button><button id="duzenle">Bilgilerimi düzenle</button><button id="sil">Kaydımı sil</button></div>
+<form id="belF" hidden><fieldset><legend>Sertifika ve belgelerin</legend><small>Sahip olduklarını işaretle, artık geçerli olmayanların işaretini kaldır.</small><div class="opt col" id="belG"></div></fieldset>
+<div class="act"><button class="go">Sertifikaları kaydet</button><button type="button" id="belV">Vazgeç</button></div></form>
+<small id="yer"></small>
+</div>
+<p id="msg" role="status"></p>
+</div></header>
+
+<style>
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.tabs button{flex:none}.tabs [aria-pressed=true]{background:var(--rose);color:var(--on)}
+.lv{margin-top:8px}.lv button{border-radius:6px;border-color:var(--line);color:var(--ink)}.lv [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.flt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin:14px 0 8px}
+#liste{list-style:none;margin:0;padding:0}
+#liste>li{border-top:1.5px solid var(--line);padding:20px 0;display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:6px 18px}
+.meta{color:var(--soft)}
+.son{text-align:right;line-height:1.25}.son b{display:block;font:700 24px/1.1 "Barlow Semi Condensed",sans-serif}.son.acil b{color:var(--rose)}
+.wide{grid-column:1/-1}
+.bub{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 4px;padding:0;list-style:none}
+.bub li{display:flex;gap:7px;align-items:center;font-size:15px}
+.bub i{width:20px;height:20px;border-radius:50%;border:2px solid var(--rose);flex:none;display:grid;place-items:center;font:700 13px/1 Barlow,sans-serif;color:var(--rose)}
+.bub .ok i{background:var(--ink);border-color:var(--ink)}
+.bub .no{color:var(--soft)}.bub .no span{text-decoration:line-through}
+.st{font-weight:600}.st.u{color:var(--rose)}
+.kd{padding:12px 0;border-top:1px dashed var(--line)}
+.dk{font-size:15px;color:var(--soft)}
+#liste .act{margin-top:10px}#liste .act a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+#liste select{width:auto;height:44px}
+.off h3,.off .son b,.kd.off>b{color:var(--soft)}li.off .son.acil b{color:var(--soft)}.off .bub .ok i{background:none;border-color:var(--line)}.off .bub i{border-color:var(--line)}
+.rk{margin:10px 0 6px;padding:12px 14px;border-radius:8px;border:1.5px solid var(--c,var(--line));max-width:620px}
+.rk.g{--c:light-dark(#1c7a48,#6fd39c)}.rk.o{--c:light-dark(#7d6500,#ffe066)}.rk.t{--c:light-dark(#b34a00,#ffab66)}.rk.r{--c:light-dark(#b3261e,#ff9a8f)}
+.isik{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:9px;vertical-align:-2px;background:radial-gradient(circle at 35% 30%,#fff9,#fff0 45%),var(--i);box-shadow:0 0 0 1.5px light-dark(#0004,#fff3),0 0 9px 2px var(--i)}
+.isik.g{--i:#1fb35b}.isik.o{--i:#ffd21f}.isik.t{--i:#ff8a1f}.isik.r{--i:#e5231b}.rl{font-weight:600;margin:4px 0 2px 3px}#ozR button{display:inline-flex;align-items:center}
+.rk>b{font:700 21px/1.15 "Barlow Semi Condensed",sans-serif;color:var(--c,var(--ink))}
+.rk p{font-size:15px;margin-top:4px}.rk ul{margin:6px 0 0;padding:0;list-style:none;font-size:15px}.rk .meta{font-size:15px}
+.cz{position:relative;height:34px;margin:12px 6px 20px}.cz::before{content:"";position:absolute;left:0;right:0;top:12px;height:10px;border-radius:5px;border:1.5px solid var(--line)}
+.cz i{position:absolute;top:12px;height:10px;background:var(--line);border-radius:5px;min-width:6px}.cz u{position:absolute;top:6px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--c);border:3px solid var(--bg)}
+.cz span{position:absolute;top:28px;font-size:14px;line-height:1.2;color:var(--soft)}.cz span+span{right:0}
+#liste .act a.bsv{background:var(--rose);color:var(--on);border-radius:22px;padding:0 22px;text-decoration:none}
+#bld{border:1.5px solid var(--rose);border-radius:8px;padding:14px;margin-bottom:18px}#bld p{margin:4px 0 10px}
+#bos{padding:32px 0;border-top:1.5px solid var(--line)}
+footer{background:var(--pink)}footer p{max-width:70ch;margin-top:8px}
+@media(max-width:480px){#liste>li{grid-template-columns:minmax(0,1fr) 98px}}
+</style>
+<main class="band"><div class="in">
+<div class="tabs" id="tabs" role="group" aria-label="Liste"></div>
+<div class="tabs lv" id="duzey" role="group" aria-label="İlanın öğrenim düzeyi"></div>
+<div class="flt"><input id="ara" type="search" placeholder="Kurum, unvan, ilçe ara" aria-label="Kurum, unvan veya ilçe ara"><select id="fil" aria-label="İl"></select>
+<select id="ftur" aria-label="Tür"><option value="">Bütün türler</option><option value="memur">Memur</option><option value="sozlesmeli">Sözleşmeli</option><option value="isci">İşçi</option><option value="asker">Askerî</option><option value="yok">KPSS puanı istemeyen</option></select>
+<select id="fden" aria-label="İş deneyimi"><option value="">Deneyim: hepsi</option><option value="0">Deneyim istemeyen</option><option value="1">1 yıla kadar deneyim</option><option value="3">1 yıldan uzun deneyim</option><option value="x">Deneyimi metinden kontrol et</option></select>
+<select id="fik" aria-label="İkamet şartı"><option value="">İkamet şartı: hepsi</option><option value="0">İkamet şartı olmayan</option><option value="1">İkamet şartı olan</option><option value="x">İkameti metinden kontrol et</option></select>
+<select id="frisk" aria-label="Taban puan riski"><option value="">Risk: hepsi</option><option value="g">Güvenli</option><option value="o">Orta riskli</option><option value="t">Riskli</option><option value="r">Çok riskli</option><option value="v">Geçmiş taban verisi yok</option></select>
+<select id="sira" aria-label="Sıralama"><option value="son">Son başvurusu yakın olan önce</option><option value="kisi">Kontenjanı çok olan önce</option><option value="risk">Puan farkın yüksek olan önce</option></select></div>
+<details id="nasil"><summary>Risk ışıkları nasıl belirleniyor?</summary><p>Puanın, aynı işin önceki yıllarda aynı dönemdeki taban puanlarıyla karşılaştırılır. Kaynak: ÖSYM'nin KPSS-2025/2 ve 2024/2 tabloları (Aralık alımları) ve kurumların kendi sonuç listeleri.</p>
+<ul><li><i class="isik g"></i><b>Güvenli (yeşil):</b> Puanın bütün yılların ortanca tabanından en az 3 puan yüksek ve geçmiş kadroların en az dörtte üçünün tabanını geçiyor. Karşılaştırma zayıfsa 6 puan fark aranır.</li><li><i class="isik o"></i><b>Orta riskli (sarı):</b> Puanın geçmiş tabanların ortasında veya üstünde, ama güvenli farka ulaşmıyor.</li><li><i class="isik t"></i><b>Riskli (turuncu):</b> Puanın geçmiş tabanların ortasının altında, en düşük yıla en çok 3 puan uzakta.</li><li><i class="isik r"></i><b>Çok riskli (kırmızı):</b> Puanın en düşük yılın ortanca tabanından bile 3 puandan fazla düşük.</li></ul>
+<p>Bu bir tahmindir, garanti değildir. Geçmiş tabanlar 2024 KPSS puanlarıyla oluştu. Sınavın zorluğu, başvuru sayısı, il ve kontenjan bu yıl farklı olabilir. Sözlü veya uygulamalı sınavı olan alımlarda KPSS puanı tek başına yetmez.</p></details>
+<p class="meta" id="sayi">İlanlar yükleniyor…</p>
+<ul id="liste"></ul><div id="bos" hidden></div>
+</div></main>
+<footer class="band"><div class="in"><h2>Başvurmadan önce</h2>
+<p>İlanlar Resmî Gazete, Basın İlan Kurumu İlan Portalı ve İŞKUR ilan formlarından alınır. Son güncelleme: <b id="tarih">27 Aralık 2026</b>. Bütün ilanları kapsamayabilir. Burası resmî bir hizmet değildir ve başvuru almaz.</p>
+<p><b>Bu uygulama bağımsızdır. ÖSYM, İŞKUR, Resmî Gazete veya başka bir devlet kurumunu temsil etmez.</b> Kaynaklar: <a href="https://www.ilan.gov.tr" target="_blank" rel="noopener">ilan.gov.tr</a>, <a href="https://www.resmigazete.gov.tr" target="_blank" rel="noopener">resmigazete.gov.tr</a>, <a href="https://www.iskur.gov.tr" target="_blank" rel="noopener">iskur.gov.tr</a>, <a href="https://www.osym.gov.tr" target="_blank" rel="noopener">osym.gov.tr</a>. <a href="gizlilik.html">Gizlilik politikası</a></p>
+<p>Eşleşme bir ön elemedir. Son tarihi ve özel şartları kurumun resmî ilan metninden doğrula. Birçok ilanda belgelerin ilan tarihinden önce alınmış olması gerekir.</p><p id="eski" hidden><b>Bu liste birkaç gündür güncellenmedi. Yeni ilanlar eksik olabilir.</b></p></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const IL="Adana,Adıyaman,Afyonkarahisar,Ağrı,Aksaray,Amasya,Ankara,Antalya,Ardahan,Artvin,Aydın,Balıkesir,Bartın,Batman,Bayburt,Bilecik,Bingöl,Bitlis,Bolu,Burdur,Bursa,Çanakkale,Çankırı,Çorum,Denizli,Diyarbakır,Düzce,Edirne,Elazığ,Erzincan,Erzurum,Eskişehir,Gaziantep,Giresun,Gümüşhane,Hakkâri,Hatay,Iğdır,Isparta,İstanbul,İzmir,Kahramanmaraş,Karabük,Karaman,Kars,Kastamonu,Kayseri,Kilis,Kırıkkale,Kırklareli,Kırşehir,Kocaeli,Konya,Kütahya,Malatya,Manisa,Mardin,Mersin,Muğla,Muş,Nevşehir,Niğde,Ordu,Osmaniye,Rize,Sakarya,Samsun,Siirt,Sinop,Sivas,Şanlıurfa,Şırnak,Tekirdağ,Tokat,Trabzon,Tunceli,Uşak,Van,Yalova,Yozgat,Zonguldak".split(',');
+const EDU=['','İlköğretim','Ortaöğretim (lise)','Ön lisans','Lisans','Yüksek lisans'],TUR={memur:'Memur',sozlesmeli:'Sözleşmeli',isci:'İşçi',asker:'Askerî'},A=['P48','P1','P2','P4','P12','P14','P17','P18','P19','P22','P23','P24','P27','P28','P29','P34','P39','P47'],PT=['P3','P93','P94',...A];
+$('agrup').innerHTML=A.map(p=>`<label class="f"><span>${p}</span><input id="${p}" type="number" inputmode="decimal" min="0" max="100" step="any"></label>`).join('');
+$('il').innerHTML='<option value="">Seç</option>'+IL.map(i=>`<option>${i}</option>`).join('');
+$('fil').innerHTML='<option value="">Bütün iller</option>'+IL.map(i=>`<option>${i}</option>`).join('');
+const BEL={src2:'SRC 2 belgesi',src4:'SRC 4 belgesi',hij:'Hijyen belgesi (MEB veya üniversite onaylı)',asci:'Aşçılık sertifikası, ustalık veya MYK belgesi',avr:'Avukatlık ruhsatı',tesp:'Tespihçilik ustalık belgesi',prog:'En az iki programlama dili belgesi',elk:'Veri merkezi elektrik altyapısı eğitim sertifikası',enerji:'Enerji yöneticisi sertifikası',ccnp:'Cisco CCNP',istqb:'ISTQB yazılım test sertifikası',ceh:'CEH (Certified Ethical Hacker)',oscp:'OSCP, GPEN veya CEH Practical'},EHL={A2:['A2'],B:['B','C','CE','D'],C:['C','CE'],D:['D']},DEN={tem:'Temizlik',guv:'Güvenlik',sof:'Şoförlük',asci:'Aşçılık',meslek:'Kendi mesleğin'};
+$('ehlL').innerHTML=['A2','B','C','CE','D'].map(x=>`<label><input type="checkbox" id="e-${x}">${x}</label>`).join('');
+$('belL').innerHTML=Object.entries(BEL).map(([k,t])=>`<label><input type="checkbox" id="b-${k}"><span>${t}<small id="bn-${k}"></small></span></label>`).join('');
+$('denL').innerHTML=Object.entries(DEN).map(([k,t])=>`<label class="f"><span>${t}</span><input id="d-${k}" type="number" inputmode="decimal" min="0" max="50" step="any"></label>`).join('');
+const GL=['Fen Bilimleri (Sayısal)','Eşit Ağırlık (Türkçe-Matematik)','Sosyal Bilimler (Sözel)','Yabancı Dil','İmam Hatip','Güzel Sanatlar','Spor','Genel lise (alan yok)'],ML='Adalet|Aile ve Tüketici Hizmetleri|Ayakkabı ve Saraciye Teknolojisi|Bahçecilik|Bilişim Teknolojileri|Biyomedikal Cihaz Teknolojileri|Büro Yönetimi ve Yönetici Asistanlığı|Çocuk Gelişimi ve Eğitimi|Denizcilik|El Sanatları Teknolojisi|Elektrik-Elektronik Teknolojisi|Endüstriyel Otomasyon Teknolojileri|Gemi Yapımı|Gıda Teknolojisi|Grafik ve Fotoğraf|Güzellik Hizmetleri|Halkla İlişkiler|Harita Tapu Kadastro|Hasta ve Yaşlı Hizmetleri|Hayvan Yetiştiriciliği ve Sağlığı|İnşaat Teknolojisi|İtfaiyecilik ve Yangın Güvenliği|Kimya Teknolojisi|Konaklama ve Seyahat Hizmetleri|Laboratuvar Hizmetleri|Makine ve Tasarım Teknolojisi|Matbaa Teknolojisi|Metal Teknolojisi|Metalürji Teknolojisi|Mobilya ve İç Mekân Tasarımı|Moda Tasarım Teknolojileri|Motorlu Araçlar Teknolojisi|Muhasebe ve Finansman|Pazarlama ve Perakende|Plastik Teknolojisi|Radyo Televizyon|Raylı Sistemler Teknolojisi|Sağlık Hizmetleri: Ebe Yardımcılığı|Sağlık Hizmetleri: Hemşire Yardımcılığı|Sağlık Hizmetleri: Sağlık Bakım Teknisyenliği|Seramik ve Cam Teknolojisi|Tarım|Tekstil Teknolojisi|Tesisat Teknolojisi ve İklimlendirme|Uçak Bakım|Ulaştırma Hizmetleri|Yenilenebilir Enerji Teknolojileri|Yiyecek İçecek Hizmetleri'.split('|');
+$('liseA').innerHTML='<option value="">Seç</option>'+[['Genel, Anadolu, fen ve diğer liseler',GL],['Mesleki ve teknik liseler',ML]].map(([g,a])=>`<optgroup label="${g}">${a.map(x=>`<option>${x}</option>`).join('')}</optgroup>`).join('')+'<option value="x">Listede yok, kendim yazacağım</option>';
+const liseGor=()=>{const l=$('edu2').checked,v=$('bolum').value.trim(),var_=GL.includes(v)||ML.includes(v);$('liseW').hidden=!l;if(l&&(v||$('liseA').value!=='x'))$('liseA').value=!v?'':var_?v:'x';else if(!l&&var_)$('bolum').value='';$('bolumW').hidden=l&&$('liseA').value!=='x';$('bolumT').textContent=l?'Alanını yaz':'Bölüm veya program'};
+$('form').addEventListener('change',e=>{if(e.target.name==='edu')liseGor();if(e.target.id==='liseA'){$('bolum').value=e.target.value==='x'?'':e.target.value;liseGor()}});
+const eh=p=>p.ehl===true?['B']:p.ehl||[];
+let TB={},ilan=[],pr=null,tk={},tab='tum',db=null,uid=null,dirty=false,acik=new Set(),saved=false;
+const day=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d)},bugun=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())},fark=s=>Math.round((day(s)-bugun())/864e5),trh=s=>day(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:day(s).getFullYear()===new Date().getFullYear()?undefined:'numeric'});
+const nrm=s=>String(s).toLocaleLowerCase('tr').replace(/[-–/]/g,' ').replace(/\s+(bölümü|programı)$/,'').replace(/mühendis(liği|lik|i)?/g,'mühendis').replace(/\s+/g,' ').trim();
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+
+const ys=(k,x)=>{if(!k.enB)return k.yt==='yok'?'0':'x';const a=day(k.enB),b=day(x.bas||x.son);b.setDate(b.getDate()-1);const y=b.getFullYear()-a.getFullYear()-(b.getMonth()<a.getMonth()||b.getMonth()===a.getMonth()&&b.getDate()<a.getDate());return y<=30?'30':y<=35?'35':'36'};
+const bel0=(k,x)=>!x.tam&&k.e[0]===1&&k.e[1]===5,DZ=[['','Bütün düzeyler'],['4','Lisans'],['3','Ön lisans'],['2','Ortaöğretim (lise)'],['1','İlköğretim'],['x','Düzeyi metinde']],dz=(k,l,x)=>!l||(bel0(k,x)?l==='x':l==='4'?k.e[1]>=4:k.e[0]<=+l&&k.e[1]>=+l);ts=k=>!pr||tab==='tk'||tab==='n'||(tab==='tum'?k.st!=='n':tab==='c'?'cq'.includes(k.st):k.st===tab);let lv='';
+const ds=k=>{const m=Math.max(0,...Object.values(k.den||{}));return m?m<=1?'1':'3':k.dt==='yok'?'0':'x'};
+const yasim=p=>{if(!p.dogum)return'';const a=day(p.dogum),b=bugun();return b.getFullYear()-a.getFullYear()-(b.getMonth()<a.getMonth()||b.getMonth()===a.getMonth()&&b.getDate()<a.getDate())+' yaş'};
+// ik: 'yok' | {d:'il'|'ilce', yer:[[il,ilçe]], kendi:1 (adayın kendi ilindeki kadrolar)} ; iks:1 işe başlayınca görev yerinde oturma zorunluluğu
+const ikd=x=>!x.ik?'x':x.ik==='yok'?'0':'1',yerler=x=>x.yer||x.il.map(i=>[i]),yerT=x=>yerler(x).map(([i,c])=>i==='Türkiye'?'Türkiye geneli':c?i+' / '+c:i).join(', ');
+const ikamet=(x,p)=>{const k=x.ik;if(!k)return x.t==='isci'?['c','İkamet şartını metinden kontrol et']:null;if(k==='yok')return null;
+ if(k.kendi)return[p.il?'ok':'q',p.il?`Yalnızca adresinin kayıtlı olduğu ildeki (${p.il}) kadrolara başvurabilirsin`:'Yalnızca adresinin kayıtlı olduğu ildeki kadrolara başvurulur',4];
+ const Y=k.yer||yerler(x),ilc=k.d==='ilce',t='İkamet: '+Y.map(([i,c])=>ilc&&c?`${c} (${i})`:i).join(' veya '),ay=Y.filter(y=>y[0]===p.il);
+ return[!p.il?'q':!ay.length?'no':!ilc?'ok':!p.ilce?'q':ay.some(y=>nrm(y[1])===nrm(p.ilce))?'ok':'no',t,4]};
+function kadro(k,p,x){ // her şart: [durum, metin]; ok | no | q (bilgi eksik) | c (ilandan kontrol)
+ const r=[],e=+p.edu;
+ const [a,b]=k.e,ed=a===b?EDU[a]:b===5?`En az ${EDU[a].toLocaleLowerCase('tr')}`:`${EDU[a]}–${EDU[b].toLocaleLowerCase('tr')}`;
+ r.push(bel0(k,x)?['c','Öğrenim şartı metinde']:!e?['q',ed]:e<a?['no',ed]:e>b?['c',ed+' (üst mezuniyeti ilandan doğrula)']:['ok',ed]);
+ if(k.d){const bs=(p.bolum||'').split(',').map(nrm).filter(Boolean),ok=bs.some(x=>k.d.some(d=>d[0]==='*'?x.includes(nrm(d.slice(1))):x===nrm(d))),t='Bölüm: '+k.d.map(d=>d.replace('*','')).slice(0,3).join(', ')+(k.d.length>3?' ve diğerleri':'');r.push(ok?['ok',t]:!bs.length?['q',t]:[/bölüm|fakülte|dalı|dalları|yükseköğrenim/i.test(k.dk||'')?'c':'no',t])}
+ if(k.ml){const L=(p.bolum||'').split(',').map(y=>y.trim()).filter(Boolean);r.push([!L.length?'q':L.some(y=>ML.includes(y))?'ok':L.every(y=>GL.includes(y))?'no':'c','Mesleki ve teknik ortaöğretim (lise) mezunu'])}
+ if(k.p){const T=Object.entries(k.p),t='KPSS '+(new Set(T.map(x=>x[1])).size===1?T.map(x=>x[0]).join('/')+' en az '+T[0][1]:T.map(x=>x.join(' ')).join(' / '));
+  const any=PT.some(x=>p[x]!==''&&p[x]!=null),ok=T.some(([x,m])=>p[x]!==''&&p[x]!=null&&+p[x]>=m);r.push(ok?['ok',t]:any?['no',t]:['q',t]);
+  if(k.y)r.push([!any?'q':+p.yil===k.y?'ok':'no',k.y+' KPSS'])}
+ if(k.c)r.push([!p.cins?'q':p.cins===k.c?'ok':'no',k.c==='E'?'Erkek aday':'Kadın aday']);
+ if(k.enB){const t=`${trhY(k.enB)} ve sonrası doğumlu`;r.push([!p.dogum?'q':p.dogum>=k.enB?'ok':'no',t,3])}
+ if(k.enK)r.push([!p.dogum?'q':p.dogum<=k.enK?'ok':'no',k.enK>='2008'?'18 yaşını doldurmuş':`En geç ${trhY(k.enK)} doğumlu`,3]);
+ if(k.boy){const o=typeof k.boy==='object',c=k.c||p.cins,m=o?k.boy[c]:k.boy;r.push([!p.boy||!m?'q':+p.boy>=m?'ok':'no',m?`Boy en az ${m} cm`:`Boy en az ${k.boy.E} cm (erkek), ${k.boy.K} cm (kadın)`])}
+ const ka=ikamet(x,p);if(ka)r.push(ka);
+ if(k.dil)r.push([p.dil===''||p.dil==null?'q':+p.dil>=k.dil?'ok':'no',`Dil puanı en az ${k.dil}`]);
+ if(k.guv)r.push([p.guv==='silahli'||p.guv===k.guv?'ok':'no',k.guv==='silahli'?'Silahlı güvenlik kartı':'Güvenlik kartı',1]);
+ if(k.ehl)r.push([EHL[k.ehl].some(x=>eh(p).includes(x))?'ok':'no',k.ehl==='A2'?'A2 sınıfı ehliyet':`En az ${k.ehl} sınıfı ehliyet`,1]);
+ for(const g of k.s||[])r.push([g.some(x=>(p.bel||[]).includes(x))?'ok':'no',g.map(x=>BEL[x]||x).join(' veya '),1]);
+ for(const [a,m] of Object.entries(k.den||{})){const v=p.den?.[a];r.push([v===''||v==null?'q':+v>=m?'ok':'no',`${DEN[a]==='Kendi mesleğin'?'Mesleğinde':DEN[a]+' işinde'} en az ${m<1?Math.round(m*360)+' gün':m+' yıl'} deneyim`,2])}
+ const no=r.filter(x=>x[0]==='no'),s=no.some(x=>!x[2]||x[2]>2)?'n':no.some(x=>x[2]===2)?'d':no.length?'b':r.some(x=>x[0]==='q')?'q':k.dk||r.some(x=>x[0]==='c')?'c':'u';return{r,s};
+}
+const puan=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1}),kart=(a,q)=>{const i=(a.length-1)*q,l=Math.floor(i);return a[l]+((a[l+1]??a[l])-a[l])*(i-l)};
+// Geçmiş taban: gr = [dönem adı, ortanca, satır sayısı]; L/H = en düşük/en yüksek ortanca
+const taban=k=>{const t=TB[k.tb];if(!t)return null;if(t.z)return t.z;const s=t.v.flatMap(v=>v.r.map(r=>[...r,v])),n=s.map(r=>r[2]).sort((a,b)=>a-b);let gr;
+ if(t.cg||t.ay)gr=s.map(r=>[r[3].z,r[2],1]);else{const m={};for(const r of s)(m[(r[3].z.match(/\d{4}/)||[''])[0]]??=[]).push(r[2]);gr=Object.entries(m).map(([y,a])=>['Aralık '+y,kart(a.sort((p,q)=>p-q),.5),a.length]).sort((p,q)=>p[0]<q[0]?1:-1)}
+ let w=gr.filter(g=>g[2]>1);if(!w.length)w=gr;const o=w.map(g=>g[1]);return t.z={t,s,n,gr,L:Math.min(...o),H:Math.max(...o),Q:kart(n,.75)}};
+const risk=(k,p)=>{const z=k.p?taban(k):null;if(!z)return k.p?{l:'v'}:{l:''};const v=p?.[z.t.p];if(!p||v===''||v==null)return{l:'',z};const m=z.t.zy?6:3,d=+v-(z.L+z.H)/2;return{l:+v>=z.H+m&&+v>=z.Q?'g':+v<z.L-3?'r':+v<(z.L+z.H)/2?'t':'o',z,v:+v,d}};
+const RAD={g:'Güvenli',o:'Orta riskli',t:'Riskli',r:'Çok riskli'},isik=l=>`<i class="isik ${l}" aria-hidden="true"></i>`,isr=n=>(n>=0?'+':'−')+puan(Math.abs(n));
+function rkHtml(k,x,o){const R=k.rk,z=R.z;if(k.st==='n'&&pr)return'';if(R.l==='v')return'<div class="rk"><b>Risk hesaplanamadı</b><p>Bu kadro için resmî geçmiş taban puanı bulunamadı.</p></div>';if(!z)return'';const t=z.t,tek=z.L===z.H,ar=tek?puan(z.L):puan(z.L)+' ile '+puan(z.H)+' arası';
+ const ne=t.cg?'Önceki alımda sınava çağrılma tabanı':'Önceki yılların tabanı';if(!R.l)return`<div class="rk"><b>${ne}: ${ar}</b><p>${esc(t.ad)}. ${t.p} puanını girersen riskini görürsün.</p></div>`;
+ const a=Math.min(z.n[0],R.v)-1,b=Math.max(z.n[z.n.length-1],R.v)+1,Y=v=>((v-a)/(b-a)*100).toFixed(1),q1=z.n.length>4?kart(z.n,.25):z.L,q3=z.n.length>4?z.Q:z.H,il=z.s.filter(r=>x.il.includes(r[1])&&!t.ay&&!t.cg);
+ return`<div class="rk ${R.l}"><b>${isik(R.l)}${RAD[R.l]}${t.cg?' (sınava çağrılma için)':''}</b><p>Senin ${t.p} puanın <b>${puan(R.v)}</b>. ${ne}: <b>${ar}</b>.</p><ul>${z.gr.map(g=>`<li>${esc(g[0])}: ${t.ay||t.cg?'taban':'ortanca taban'} ${puan(g[1])}, farkın <b>${isr(R.v-g[1])}</b>${t.ay||t.cg?'':` (${g[2]} kadro)`}</li>`).join('')}</ul>
+${o?`<div class="cz" role="img" aria-label="Geçmiş tabanlar ${puan(z.n[0])} ile ${puan(z.n[z.n.length-1])} arasında, senin puanın ${puan(R.v)}"><i style="left:${Y(q1)}%;width:${(Y(q3)-Y(q1)).toFixed(1)}%"></i><u style="left:${Y(R.v)}%"></u><span>${puan(a+1)}</span><span>${puan(b-1)}</span></div><p class="meta">Yuvarlak senin puanın, dolu bölüm geçmiş tabanların ${z.n.length>4?'orta yarısı':'aralığı'}.</p>
+${il.length?`<p>Aynı ildeki geçmiş tabanlar: ${il.slice(0,8).map(r=>`${esc(r[0])} ${puan(r[2])} (${r[3].z.slice(-4)})`).join(', ')}${il.length>8?` ve ${il.length-8} kadro daha`:''}.</p>`:''}`:''}<p class="meta">Karşılaştırılan: ${esc(t.ad)}.${t.zy?' Zayıf karşılaştırma: '+esc(t.zy)+'.':''}${t.ek?' '+esc(t.ek):''}${t.cg?' Sonucu sözlü, yazılı veya uygulamalı sınav belirler.':x.t==='memur'||x.sn?' Bu alımda ayrıca sınav olabilir, metinden kontrol et.':''}</p>
+${o?`<p class="meta">Taban kaynağı: ${[...new Map(t.v.map(v=>[v.url,v])).values()].map(v=>`<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.d+(v.d.startsWith('KPSS')?'':', '+v.z))}</a>`).join(', ')}</p>`:''}</div>`}
+function trhY(s){return day(s).toLocaleDateString('tr-TR',{day:'numeric',month:'numeric',year:'numeric'})}
+const SIRA='ucqbdn',DUR={u:'Bilinen şartlara uyuyorsun',c:'Girdiğin bilgiler uyuyor, kalan şartı ilandan kontrol et',q:'Profilinde eksik bilgi var',b:'Yalnızca belge eksiğin var',d:'Deneyimin yetmiyor, diğer şartlar engel değil',n:'Şartlara uymuyorsun, devre dışı'};
+const calc=()=>{for(const x of ilan){x.r=x.kd.map(k=>{const z=kadro(k,pr||{},x);k.st=z.s;k.rk=risk(k,pr);return z});x.s=x.r.map(r=>r.s).sort((a,b)=>SIRA.indexOf(a)-SIRA.indexOf(b))[0];x.n=x.kd.reduce((t,k)=>t+(k.n||0),0)}};
+const enf=x=>Math.max(-999,...x.kd.filter(k=>k.st!=='n'&&k.rk.d!=null).map(k=>k.rk.d)),rs=x=>'gotrv'.split('').find(l=>x.kd.some(k=>k.st!=='n'&&k.rk.l===l));
+const bsv=(x,off)=>{if(off||fark(x.son)<0)return'';if(x.bas&&fark(x.bas)>0)return`<b>Başvuru ${trh(x.bas)} tarihinde açılıyor</b>`;
+ return`<a class="bsv" href="${esc(x.bu||x.url)}" target="_blank" rel="noopener">${x.bu?'Başvur':/şahsen/i.test(x.kn)?'Başvur (şahsen)':'Başvur (ilandaki yöntem)'}</a>`};
+const canli=x=>fark(x.son)>=0;
+
+function ciz(){
+ if(!ilan.length)return;calc();const v=ilan.filter(canli),sec={u:x=>x.s==='u',c:x=>x.s==='c'||x.s==='q',b:x=>x.s==='b',d:x=>x.s==='d',tum:x=>!pr||x.s!=='n',n:x=>x.s==='n',tk:x=>tk[x.id]},T=pr?[['u','Uygun'],['c','Kontrol et'],['b','Belge eksik'],['d','Deneyim eksik'],['tum','Tümü'],['tk','Takibim'],['n','Devre dışı']]:[['tum','Tümü'],['tk','Takibim']];
+ const kay=k=>k==='tk'?ilan:v;
+ $('tabs').innerHTML=T.map(([k,t])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${t} ${kay(k).filter(sec[k]).length}</button>`).join('');
+ $('toplam').textContent=v.length;
+ if(pr){$('ozetB').textContent=pr.bel?.length?'Sertifikaların: '+pr.bel.map(b=>BEL[b]).filter(Boolean).join(', ')+'.':'Kayıtlı sertifikan yok.';const n=v.filter(sec.u).length,m=v.filter(sec.c).length;$('nU').textContent=n;$('ozetP').textContent=[EDU[pr.edu],pr.bolum,yasim(pr),pr.il&&pr.ilce?pr.il+' / '+pr.ilce:pr.il,...PT.filter(p=>pr[p]).map(p=>p+' '+pr[p])].filter(Boolean).join(' · ')+`. ${m} ilanda daha girdiğin bilgiler engel değil, ama kalan şartları kontrol etmen gerekiyor.${v.some(sec.b)?` ${v.filter(sec.b).length} ilanda tek eksiğin belge.`:''} Şartlarına uymadığın ${v.filter(sec.n).length} ilan devre dışı${(y=>y?`, ${y} tanesinde yaş şartı tutmuyor`:'')(v.filter(x=>x.s==='n'&&x.r.every(z=>z.r.some(w=>w[0]==='no'&&w[2]===3))).length)}${(y=>y?`, ${y} tanesinde ikamet şartı tutmuyor`:'')(v.filter(x=>x.s==='n'&&x.r.every(z=>z.r.some(w=>w[0]==='no'&&w[2]===4))).length)}.`;const c=l=>v.filter(x=>rs(x)===l).length;$('ozR').innerHTML=PT.some(p=>pr[p])?`Geçmiş taban puanlarına göre: <button data-rk="g">${isik('g')}${c('g')} güvenli</button> <button data-rk="o">${isik('o')}${c('o')} orta riskli</button> <button data-rk="t">${isik('t')}${c('t')} riskli</button> <button data-rk="r">${isik('r')}${c('r')} çok riskli</button>`:'Taban puan riskini görmek için KPSS puanını ekle.'}
+ const a=nrm($('ara').value),f=$('fil').value,t=$('ftur').value,fd=$('fden').value,fr=$('frisk').value,uy=(k,x)=>(!fd||ds(k)===fd)&&(!fr||k.rk.l===fr&&(!pr||k.st!=='n'))&&dz(k,lv,x)&&(!lv||ts(k));
+ const tb=kay(tab).filter(sec[tab]);$('duzey').innerHTML=DZ.map(([l,n])=>`<button data-lv="${l}" aria-pressed="${l===lv}">${n} ${tb.filter(x=>x.kd.some(k=>dz(k,l,x)&&(!l||ts(k)))).length}</button>`).join('');
+ const L=kay(tab).filter(sec[tab]).filter(x=>(!a||nrm(x.k+' '+x.b+' '+yerT(x)+' '+x.kd.map(k=>k.u).join(' ')).includes(a))&&(!f||x.il.includes(f)||x.il.includes('Türkiye'))&&(!$('fik').value||ikd(x)===$('fik').value)&&(!t||(t==='yok'?x.kd.some(k=>!k.p):x.t===t))&&x.kd.some(k=>uy(k,x))).sort((x,y)=>$('sira').value==='kisi'?y.n-x.n:$('sira').value==='risk'&&enf(x)!==enf(y)?enf(y)-enf(x):x.son<y.son?-1:x.son>y.son?1:SIRA.indexOf(x.s)-SIRA.indexOf(y.s));
+ $('sayi').textContent=L.length+' ilan gösteriliyor'+(fr&&!pr?'. Risk için önce puanını kaydet.':'');
+ $('liste').innerHTML=L.map(x=>{const g=fark(x.son),b=x.bas?fark(x.bas):0,best=x.r.map((r,i)=>[r,i]).filter(([,i])=>uy(x.kd[i],x)).sort((p,q)=>SIRA.indexOf(p[0].s)-SIRA.indexOf(q[0].s)||('gotrv'.indexOf(x.kd[p[1]].rk.l||'v')-'gotrv'.indexOf(x.kd[q[1]].rk.l||'v')))[0],o=acik.has(x.id);
+  const kd=i=>{const k=x.kd[i],r=x.r[i];return`<div class="kd${pr&&r.s==='n'?' off':''}"><b>${esc(k.u)}</b>${k.n?` · ${k.n} kişi`:''}${pr?` · <span class="st ${r.s}">${DUR[r.s]}</span>`:''}<ul class="bub">${r.r.map(([s,m])=>`<li class="${pr?s:''}"><i aria-hidden="true">${!pr?'':s==='no'?'×':s==='ok'?'':'?'}</i><span>${esc(m)}</span>${pr&&s==='no'?' (uymuyor)':pr&&s==='q'?' (profilinde yok)':''}</li>`).join('')}</ul>${rkHtml(k,x,o)}${(m=>m?`<div class="dk">${m}</div>`:'')([k.enB?'':ys(k,x)==='0'?'Yaş üst sınırı yok.':'Yaş şartını metinden kontrol et.',k.den?'':ds(k)==='0'?'Deneyim istenmiyor.':'Deneyim şartını metinden kontrol et.',ikd(x)==='0'?'Başvuruda ikamet şartı yok.':ikd(x)==='x'&&x.t!=='isci'?'İkamet şartını metinden kontrol et.':'',x.iks?'Kazanırsan görev yerinde oturman zorunlu.':''].filter(Boolean).join(' '))}${k.dk?`<div class="dk">İlandan kontrol et: ${esc(k.dk)}</div>`:''}</div>`};
+  const off=pr&&x.s==='n';return`<li${off?' class="off"':''}><div><h3>${esc(x.b)}</h3>${(l=>l&&l!=='v'?`<div class="rl">${isik(l)}${RAD[l]}${x.kd.length>1?' (en iyi kadron)':''}</div>`:'')(pr&&!off?rs(x):'')}<div class="meta">${esc(x.k)}</div><div class="meta"><b>${esc(yerT(x))}</b> · ${TUR[x.t]}</div>${ikd(x)==='1'?'<div class="meta">İkamet şartı var</div>':''}<div class="meta">${DZ.slice(1).filter(([l])=>x.kd.some(k=>dz(k,l,x))).map(z=>z[1]).join(', ').replace('Düzeyi metinde','Öğrenim düzeyi metinde')}</div></div>
+<div class="son ${g<=3?'acil':''}"><b>${g<0?'Kapandı':g===0?'Bugün son':g===1?'Yarın son':g+' gün'}</b>${trh(x.son)}${x.saat?', '+x.saat:''}${b>0?`<br><span class="meta">${trh(x.bas)} açılıyor</span>`:''}</div>
+<div class="wide">${o?x.kd.map((k,i)=>uy(k,x)?kd(i):'').join(''):kd(best[1])}
+${o?`${x.nt?`<p>${esc(x.nt)}</p>`:''}${yerler(x).some(y=>!y[1]&&y[0]!=='Türkiye')?'<p class="meta">Görev yerinin ilçesi henüz işlenmedi, metinden kontrol et.</p>':''}${ikd(x)==='1'?'<p class="meta">Adresini başvuru süresi içinde o yere taşıyanların başvurusu kabul edilmez.</p>':''}<p class="meta">Başvuru: ${esc(x.kn)}.${x.bu?'':' Başvur düğmesi, başvuru adresinin ve formunun yazdığı resmî ilan metnini açar.'}</p>`:''}
+<p class="meta">Kaynak: ${esc(x.rs)}${x.tam?'':'. Şartların bir kısmı henüz işlenmedi, metni oku.'}</p>
+<div class="act">${bsv(x,off)}<button data-ac="${esc(x.id)}" aria-expanded="${o}">${o?'Kapat':(m=>m>1?`${m} kadronun tümü`:'Ayrıntı')(x.kd.filter(k=>uy(k,x)).length)}</button>${off&&!tk[x.id]?'<b>Devre dışı</b>':`<select data-tk="${esc(x.id)}" id="tk-${esc(x.id)}" aria-label="Takip durumu">${[['','Takip etme'],['kayit','Kaydettim'],['basvurdum','Başvurdum']].map(([k,t])=>`<option value="${k}"${(tk[x.id]||'')===k?' selected':''}>${t}</option>`).join('')}</select>`}<a href="${esc(x.url)}" target="_blank" rel="noopener">Resmî metin</a></div></div></li>`}).join('');
+ $('bos').hidden=!!L.length;$('bos').textContent=tab==='tk'?'Henüz takip ettiğin ilan yok. Bir ilanın altındaki "Takip etme" menüsünden "Kaydettim" seç.':'Bu seçimde ilan yok. Süzgeçleri temizle ya da "Kontrol et" listesine bak.';
+}
+const F=['bolum','dogum','il','ilce','yil','dil','boy','guv',...PT],rad=n=>document.querySelector(`[name=${n}]:checked`)?.value||'';
+const oku=()=>({edu:rad('edu'),cins:rad('cins'),ehl:Object.keys({A2:1,B:1,C:1,CE:1,D:1}).filter(x=>$('e-'+x).checked),bel:Object.keys(BEL).filter(x=>$('b-'+x).checked),den:Object.fromEntries(Object.keys(DEN).map(x=>[x,$('d-'+x).value])),...Object.fromEntries(F.map(i=>[i,$(i).value.trim()]))});
+function yaz(p){F.forEach(i=>$(i).value=p?.[i]??(i==='yil'?'2026':''));for(const n of['edu','cins'])document.querySelectorAll(`[name=${n}]`).forEach(r=>r.checked=r.value===p?.[n]);for(const x of['A2','B','C','CE','D'])$('e-'+x).checked=eh(p||{}).includes(x);for(const x in BEL)$('b-'+x).checked=!!p?.bel?.includes(x);for(const x in DEN)$('d-'+x).value=p?.den?.[x]??'';$('liseA').value='';liseGor();dirty=false}
+const belKapa=()=>{$('belF').hidden=true;$('belAc').setAttribute('aria-expanded','false')};
+function gor(){belKapa();$('kayit').hidden=!!pr;$('ozet').hidden=!pr;$('vazgec').hidden=!pr;$('yer').textContent='Kaydın yalnızca bu telefonda tutuluyor.'}
+const doc=n=>db.doc(`data/users/${uid}/${n}`),msg=t=>$('msg').textContent=t;
+let kuyruk=Promise.resolve();const sirayla=f=>kuyruk=kuyruk.then(f,f);
+const uzak=(n,v)=>sirayla(async()=>{try{v==null?await doc(n).delete():await doc(n).set(v);LS.set('kie-'+n,null);return true}catch{return LS.set('kie-'+n,v)}});
+const sakla=async(n,v)=>db?uzak(n,v):LS.set('kie-'+n,v);
+
+$('form').addEventListener('input',()=>dirty=true);
+$('form').addEventListener('submit',async e=>{e.preventDefault();const p=oku();
+ if(!p.edu){msg('Önce en son bitirdiğin okulu işaretle.');$('edu1').focus();return}
+ if(!p.dogum||!$('dogum').validity.valid){msg('Doğum tarihini gir. Yaş şartı buna göre hesaplanır.');$('dogum').focus();return}
+ const kt=[...PT,'dil'].find(i=>p[i]!==''&&(+p[i]<0||+p[i]>100))||PT.concat('dil').find(i=>$(i).validity.badInput);if(kt){msg('Puanlar 0 ile 100 arasında olmalı.');$(kt).closest('details')?.setAttribute('open','');$(kt).focus();return}
+ pr=p;saved=true;dirty=false;tab='u';gor();ciz();if(ilan.length&&!ilan.some(x=>canli(x)&&x.s==='u')){tab='c';ciz()}scrollTo(0,0);
+ msg(await sakla('profil',p)?'':'Kaydedilemedi. Eşleşmeler bu oturumda görünür, sayfayı kapatınca silinir.')});
+$('belAc').onclick=()=>{if(!$('belF').hidden){belKapa();return}
+ $('belG').innerHTML=Object.entries(BEL).map(([k,t])=>`<label><input type="checkbox" value="${k}"${pr.bel?.includes(k)?' checked':''}><span>${t}<small>${$('bn-'+k).textContent}</small></span></label>`).join('');
+ msg('');$('belF').hidden=false;$('belAc').setAttribute('aria-expanded','true');$('belF').scrollIntoView({block:'nearest'});$('belG').querySelector('input').focus({preventScroll:true})};
+$('belV').onclick=()=>{belKapa();$('belAc').focus()};
+$('belF').onsubmit=async e=>{e.preventDefault();const say=()=>ilan.filter(x=>canli(x)&&(x.s==='u'||x.s==='c')).length,o=say();
+ pr={...pr,bel:[...$('belG').querySelectorAll(':checked')].map(x=>x.value)};saved=true;yaz(pr);belKapa();ciz();$('belAc').focus({preventScroll:true});const n=say(),f=n-o;
+ msg(await sakla('profil',pr)?`Sertifikaların güncellendi. ${f>0?`Sana açık ilan sayısı ${f} arttı.`:f<0?`Sana açık ilan sayısı ${-f} azaldı.`:'Sana açık ilan sayısı değişmedi.'}`:'Kaydedilemedi. Değişiklik bu oturumda görünür, sayfayı kapatınca silinir.')};
+$('duzenle').onclick=()=>{belKapa();yaz(pr);$('kayit').hidden=false;$('ozet').hidden=true;$('edu'+pr.edu).focus()};
+$('vazgec').onclick=()=>{dirty=false;gor()};
+$('sil').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.s){b.dataset.s=1;b.textContent='Eminim, profil ve takibi sil';setTimeout(()=>{delete b.dataset.s;b.textContent='Kaydımı sil'},5000);return}
+ const r=[await sakla('profil',null),await sakla('takip',null)];LS.set('kie-profil',null);LS.set('kie-takip',null);if(!r.every(Boolean)){msg('Silinemedi, tekrar dene.');return}pr=null;tk={};tab='tum';yaz(null);gor();ciz();msg('Kaydın silindi.')};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]'),a=e.target.closest('[data-ac]');const l=e.target.closest('[data-lv]'),q=e.target.closest('[data-rk]');if(q){tab='tum';$('frisk').value=q.dataset.rk;$('sira').value='risk';ciz();$('tabs').scrollIntoView();$('frisk').focus({preventScroll:true})}if(l){lv=l.dataset.lv;const y=$('duzey').scrollLeft;ciz();$('duzey').scrollLeft=y;document.querySelector(`[data-lv="${lv}"]`).focus({preventScroll:true})}if(t){tab=t.dataset.tab;ciz()}if(a){const i=a.dataset.ac;acik.has(i)?acik.delete(i):acik.add(i);ciz();document.querySelector(`[data-ac="${i}"]`)?.focus({preventScroll:true})}});
+document.addEventListener('change',async e=>{const i=e.target.dataset?.tk;if(!i)return;const v=e.target.value;v?tk[i]=v:delete tk[i];ciz();$('tk-'+i)?.focus({preventScroll:true});
+ if(db)sirayla(async()=>{try{const s=await doc('takip').get(),d=s.exists?{...s.data()}:{};v?d[i]=v:delete d[i];await doc('takip').set(d);msg('')}catch{msg('Takip kaydedilemedi, tekrar dene.')}});else if(!LS.set('kie-takip',tk))msg('Takip kaydedilemedi.')});
+for(const i of['ara','fil','ftur','fden','fik','frisk','sira'])$(i).addEventListener('input',ciz);
+
+pr=LS.get('kie-profil');tk=LS.get('kie-takip')||{};const eksik=()=>{if(pr&&!pr.dogum){$('kayit').hidden=false;$('ozet').hidden=true;msg('Yaş şartının hesaplanması için doğum tarihini ekleyip kaydet.')}};
+if(pr){yaz(pr);tab='u'}gor();eksik();
+const kur=(d,t,z)=>{ilan=d;TB=t;$('tarih').textContent=trh(z.tarih);$('eski').hidden=fark(z.tarih)>-3;$('ilceler').innerHTML=[...new Set(d.flatMap(x=>[...yerler(x),...(x.ik?.yer||[])].map(y=>y[1])).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr')).map(x=>`<option value="${esc(x)}">`).join('');$('bolumler').innerHTML=[...new Set(d.flatMap(x=>x.kd.flatMap(k=>k.d||[])).filter(x=>x[0]!=='*'))].sort((a,b)=>a.localeCompare(b,'tr')).map(x=>`<option value="${esc(x[0].toLocaleUpperCase('tr')+x.slice(1))}">`).join('');for(const k in BEL){const n=d.filter(x=>canli(x)&&x.kd.some(y=>(y.s||[]).some(g=>g.includes(k)))).length;$('bn-'+k).textContent=n?n+' açık ilanda isteniyor':'Şu an isteyen açık ilan yok'}ciz()};
+const AD=['ilanlar','tabanlar','durum'],al=async(k,o)=>Promise.all(AD.map(async f=>{const r=await fetch(k+f+'.json',o);if(!r.ok)throw 0;return r.json()}));
+const saglam=([d,t,z])=>Array.isArray(d)&&d.length>5&&d.every(x=>x.id&&x.k&&x.b&&Array.isArray(x.il)&&Array.isArray(x.kd)&&x.kd.length&&x.kd.every(k=>k.u&&Array.isArray(k.e))&&/^\d{4}-\d\d-\d\d$/.test(x.son)&&/^https:\/\//.test(x.url))&&t&&typeof t==='object'&&Object.values(t).every(x=>x.v?.every(v=>/^https:\/\//.test(v.url)&&Array.isArray(v.r)))&&/^\d{4}-\d\d-\d\d$/.test(z?.tarih);
+let son='',bak=0;const goster=p=>{if(p&&saglam(p)&&p[2].tarih>=son){son=p[2].tarih;kur(...p);return true}};
+const yenile=async()=>{const u=window.VERI_ADRESI;if(!u||Date.now()-bak<6e5)return;bak=Date.now();try{const p=await al(u.replace(/\/?$/,'/'),{cache:'no-store',signal:AbortSignal.timeout(15000)});if(saglam(p)&&p[2].tarih>=son){LS.set('kie-veri',p);goster(p)}}catch{bak=0}};
+(async()=>{try{goster(await al(''))}catch{}goster(LS.get('kie-veri'));if(!ilan.length)$('sayi').textContent='İlanlar yüklenemedi. Uygulamayı kapatıp yeniden aç.';yenile()})();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)yenile()});
+}
+</script>
+<script src="bildirim.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "appId": "com.kamuilaneslestirici.app",
+  "appName": "Kamu İlan Eşleştirici",
+  "webDir": "www",
+  "backgroundColor": "#fbd3de",
+  "plugins": {
+    "FirebaseMessaging": {
+      "presentationOptions": [
+        "alert",
+        "badge",
+        "sound"
+      ]
+    }
+  }
+}
