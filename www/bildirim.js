@@ -10,7 +10,7 @@
     k = document.createElement('div'); k.id = 'bld';
     k.innerHTML = '<b>Bildirimler kapalı</b><p>Yeni ilan yayınlandığında haberin olmaz.</p><button class="go">Bildirimleri aç</button>';
     k.querySelector('button').onclick = async () => { if ((await izin(true)) !== 'granted') k.querySelector('p').textContent = 'Telefonunun ayarlarından bu uygulamayı bul ve Bildirimler seçeneğini aç.' };
-    (document.querySelector('.in') || document.body).prepend(k);
+    (document.getElementById('not') || document.body).prepend(k);
   };
   const izin = async iste => {
     let s = (await f('checkPermissions')).receive;

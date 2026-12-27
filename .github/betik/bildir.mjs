@@ -26,7 +26,7 @@ try { eski = oku(execFileSync('git', ['show', `${once}:www/ilanlar.json`], { enc
 catch { console.log('Önceki liste yok (ilk yükleme). Bildirim gönderilmedi.'); process.exit(0); }
 const L = yeniler(eski, oku(readFileSync('www/ilanlar.json', 'utf8')));
 if (!L.length) { console.log('Yeni ilan yok.'); process.exit(0); }
-if (!process.env.FIREBASE_SUNUCU) { console.log(`::error::${L.length} yeni ilan var ama FIREBASE_SUNUCU gizli bilgisi eklenmemiş.`); process.exit(1); }
+if (!process.env.FIREBASE_SUNUCU) { console.log(`::warning::${L.length} yeni ilan var. FIREBASE_SUNUCU eklenmediği için bildirim gönderilmedi.`); process.exit(0); }
 const h = JSON.parse(process.env.FIREBASE_SUNUCU), tok = await anahtar(h), kok = process.env.FCM_KOK || 'https://fcm.googleapis.com';
 let hata = 0;
 for (const { id, ...n } of mesajlar(L)) {
