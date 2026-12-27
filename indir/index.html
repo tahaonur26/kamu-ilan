@@ -30,4 +30,11 @@ fetch('https://api.github.com/repos/tahaonur26/kamu-ilan/releases/latest').then(
  if(a)document.getElementById('surum').textContent=d.name+', '+Math.round(a.size/1024)+' KB. Android 8 ve üstü.';
  else{document.getElementById('apk').hidden=true;document.getElementById('surum').textContent='Android dosyası henüz eklenmedi. Biraz sonra tekrar bak.'}
 }).catch(()=>{});
-</script></body></html>
+</script><script>
+// Ziyaret sayacı (GoatCounter). Yalnızca web adresinde çalışır; profil bilgisi göndermez.
+if(location.hostname==='tahaonur26.github.io'){
+ window.goatcounter={path:'/indir',title:'İndirme sayfası'};
+ const s=document.createElement('script');s.async=true;s.dataset.goatcounter='https://tahaonur.goatcounter.com/count';s.src='https://gc.zgo.at/count.js';document.body.append(s);
+}
+</script>
+</body></html>

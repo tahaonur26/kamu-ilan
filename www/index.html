@@ -333,5 +333,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)yenile()})
 }
 </script>
 <script src="bildirim.js"></script>
+<script>
+// Ziyaret sayacı (GoatCounter). Yalnızca web adresinde çalışır; profil bilgisi göndermez.
+if(location.hostname==='tahaonur26.github.io'){
+ window.goatcounter={path:(navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'/ana-ekran':'/tarayici',title:(navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'Ana ekrandan açılış':'Tarayıcıdan açılış'};
+ const s=document.createElement('script');s.async=true;s.dataset.goatcounter='https://tahaonur.goatcounter.com/count';s.src='https://gc.zgo.at/count.js';document.body.append(s);
+}
+</script>
 </body>
 </html>
