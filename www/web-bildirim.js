@@ -1,6 +1,6 @@
 // Ana ekrana eklenen web sürümünde (iPhone) yeni ilan bildirimi. Proje adı boşken hiçbir şey yapmaz.
 (() => {
-  const PROJE = '', KOK = 'https://firestore.googleapis.com/v1/';
+  const PROJE = 'kamu-ilan-484e0', KOK = 'https://firestore.googleapis.com/v1/';
   if (!PROJE || window.Capacitor?.isNativePlatform?.() || window.Kopru) return;
   const D = `projects/${PROJE}/databases/(default)/documents`, ls = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v) } catch { return null } };
   const ana = navigator.standalone || matchMedia('(display-mode: standalone)').matches, ios = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
