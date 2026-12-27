@@ -1,8 +1,29 @@
 // Ana ekrana eklenen web sürümünde (iPhone) yeni ilan bildirimi. Proje adı boşken hiçbir şey yapmaz.
 (() => {
   const PROJE = 'kamu-ilan-484e0', KOK = 'https://firestore.googleapis.com/v1/';
-  if (!PROJE || window.Capacitor?.isNativePlatform?.() || window.Kopru) return;
-  const D = `projects/${PROJE}/databases/(default)/documents`, ls = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v) } catch { return null } };
+  if (window.Capacitor?.isNativePlatform?.() || window.Kopru) return;
+  const ls = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v) } catch { return null } };
+  // Neler yeni: surum.json'daki sayı artınca, uygulamayı daha önce kullanmış olana bir kez gösterilir.
+  const yenilik = async () => {
+    try {
+      const v = await (await fetch('surum.json', { cache: 'no-store' })).json(), g = ls('kie-yenilik'), eski = g || ls('kie-profil') || ls('kie-takip') || ls('kie-bld-kayit');
+      if (!eski) { ls('kie-yenilik', v.no); return }
+      if (+g >= v.no || !v.liste?.length || document.getElementById('yni')) return;
+      const k = document.createElement('div'); k.id = 'yni'; k.setAttribute('role', 'status'); k.style.cssText = 'background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px';
+      k.innerHTML = '<b>Kamu İlan yenilendi</b><ul style="margin:8px 0 14px;padding-left:20px;display:grid;gap:6px;list-style:disc"></ul><button class="go">Tamam</button>';
+      for (const x of v.liste) { const l = document.createElement('li'); l.style.cssText = 'display:list-item;background:none;padding:0;margin:0'; l.textContent = x; k.children[1].append(l) }
+      k.lastChild.onclick = () => { ls('kie-yenilik', v.no); k.remove() };
+      (document.getElementById('not') || document.body).prepend(k);
+    } catch {}
+  };
+  yenilik();
+  // Bildirime dokununca liste tazelenir; kaydedilmemiş form varsa sayfa yenilenmez.
+  let degisti = false;
+  document.addEventListener('input', e => { if (e.target.closest('#form,#belF')) degisti = true });
+  document.addEventListener('submit', () => degisti = false);
+  navigator.serviceWorker?.addEventListener('message', e => { if (e.data === 'tazele') degisti ? yenilik() : location.reload() });
+  if (!PROJE) return;
+  const D = `projects/${PROJE}/databases/(default)/documents`;
   const ana = navigator.standalone || matchMedia('(display-mode: standalone)').matches, ios = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const var_ = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   let k;

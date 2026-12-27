@@ -1,1 +1,11 @@
-{ "no": 8, "hemen": true, "metin": "Yeni ilan etiketi, birden fazla kişi ekleme ve ilanı paylaşma geldi. Görmek için uygulamayı kapatıp aç." }
+{
+ "no": 8,
+ "hemen": false,
+ "metin": "Yeni ilan etiketi, birden fazla kişi ekleme ve ilanı paylaşma geldi. Görmek için uygulamayı kapatıp aç.",
+ "liste": [
+  "Yeni çıkan ilanlarda \"Yeni\" yazar, listenin üstündeki düğmeyle yalnızca onları görebilirsin.",
+  "Profilim bölümünden eşin veya kardeşin için ayrı kişi ekleyebilirsin.",
+  "İlanı açınca sağ üstteki Paylaş ile WhatsApp'tan gönderebilirsin.",
+  "Yanlış bilgi görürsen ilanın altındaki \"Hatalı bilgiyi bildir\" ile yazabilirsin."
+ ]
+}
