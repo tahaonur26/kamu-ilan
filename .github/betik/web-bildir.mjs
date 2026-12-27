@@ -42,7 +42,8 @@ const S = JSON.parse(readFileSync(process.env.SURUM || 'www/surum.json', 'utf8')
 const kaydet = () => yaz('/ayar/durum', { surum: String(S.no), ilanlar: JSON.stringify([...new Set([...eski, ...L.map(x => x.id)])]) });
 if (!once) { await kaydet(); console.log('İlk çalışma: mevcut ilanlar kaydedildi, bildirim gönderilmedi.'); process.exit(0); }
 if (!yeni.length && !yenilik) { console.log('Yeni ilan veya yenilik yok.'); process.exit(0); }
-if (saat >= 22 || saat < 8) { console.log(`${yeni.length} yeni ilan${yenilik ? ' ve yenilik' : ''} sabah bildirilecek.`); process.exit(0); }
+// surum.json'da hemen: true ise yenilik gece beklemez
+if ((saat >= 22 || saat < 8) && !(yenilik && S.hemen)) { console.log(`${yeni.length} yeni ilan${yenilik ? ' ve yenilik' : ''} sabah bildirilecek.`); process.exit(0); }
 await kaydet(); // önce kaydet: yarıda kalırsa aynı ilan ikinci kez bildirilmesin
 const m = yeni.slice(0, 3).map(x => `${x.k}: ${x.b}`).join('\n') + (yeni.length > 3 ? `\nve ${yeni.length - 3} ilan daha` : '');
 const govdeler = [];
