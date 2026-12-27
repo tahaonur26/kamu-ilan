@@ -31,6 +31,10 @@ if (!g) { const k = webpush.generateVAPIDKeys(); await yaz('/ayar/gizli', { acik
 const vapid = { subject: 'https://tahaonur26.github.io/kamu-ilan/', publicKey: g.fields.acik.stringValue, privateKey: g.fields.gizli.stringValue };
 if ((await fs('/ayar/acik'))?.fields.k.stringValue !== vapid.publicKey) await yaz('/ayar/acik', { k: vapid.publicKey });
 
+const A = []; let s = '';
+do { const r = await fs('/aboneler?pageSize=300' + (s && '&pageToken=' + encodeURIComponent(s))); A.push(...(r.documents || [])); s = r.nextPageToken } while (s);
+console.log('Kayıtlı telefon:', A.length);
+
 const an = process.env.AN ? new Date(process.env.AN) : new Date(), saat = +an.toLocaleString('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', hour12: false }), bugun = an.toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' });
 const L = JSON.parse(readFileSync(process.env.LISTE || 'www/ilanlar.json', 'utf8')), once = await fs('/ayar/durum');
 const eski = new Set(once ? JSON.parse(once.fields.ilanlar.stringValue) : []), yeni = L.filter(x => !eski.has(x.id) && x.son >= bugun);
@@ -44,8 +48,6 @@ const m = yeni.slice(0, 3).map(x => `${x.k}: ${x.b}`).join('\n') + (yeni.length 
 const govdeler = [];
 if (yeni.length) govdeler.push({ b: yeni.length === 1 ? 'Yeni kamu ilanı' : `${yeni.length} yeni kamu ilanı`, m, t: yeni[0].id });
 if (yenilik) govdeler.push({ b: 'Kamu İlan yenilendi', m: S.metin, t: 'surum' });
-const A = []; let s = '';
-do { const r = await fs('/aboneler?pageSize=300' + (s && '&pageToken=' + encodeURIComponent(s))); A.push(...(r.documents || [])); s = r.nextPageToken } while (s);
 let ok = 0, silinen = 0, hata = 0;
 for (let i = 0; i < A.length; i += 20) await Promise.all(A.slice(i, i + 20).map(async d => {
   const f = d.fields, e = f.e?.stringValue || ''; if (!HEDEF.test(e)) return;
