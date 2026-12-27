@@ -51,7 +51,7 @@ const SITE = 'https://tahaonur26.github.io/kamu-ilan/www/index.html';
 const paket = ({ u, ...g }) => ({ ...g, web_push: 8030, notification: { title: g.b, body: g.m, navigate: SITE + u, tag: g.t } });
 const govdeler = [];
 if (yeni.length) govdeler.push({ b: yeni.length === 1 ? 'Yeni kamu ilanı' : `${yeni.length} yeni kamu ilanı`, m, t: yeni[0].id, u: '?b=ilan&i=' + yeni.slice(0, 20).map(x => encodeURIComponent(x.id)).join(',') });
-if (yenilik) govdeler.push({ b: 'Kamu İlan yenilendi', m: S.metin, t: 'surum', u: '?b=surum' });
+if (yenilik) govdeler.push({ b: 'Atanır mıyım? yenilendi', m: S.metin, t: 'surum', u: '?b=surum' });
 let ok = 0, silinen = 0, hata = 0;
 for (let i = 0; i < A.length; i += 20) await Promise.all(A.slice(i, i + 20).map(async d => {
   const f = d.fields, e = f.e?.stringValue || ''; if (!HEDEF.test(e)) return;

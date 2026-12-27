@@ -1,7 +1,7 @@
 {
   "id": "./index.html",
-  "name": "Kamu İlan Eşleştirici",
-  "short_name": "Kamu İlan",
+  "name": "Atanır mıyım?",
+  "short_name": "Atanır mıyım?",
   "lang": "tr",
   "start_url": "./index.html",
   "scope": "./",

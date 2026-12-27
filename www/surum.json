@@ -1,10 +1,10 @@
 {
- "no": 9.1,
+ "no": 10,
  "hemen": false,
- "metin": "Uygulama adaçayı yeşili oldu, risk renklerinin yanında tam puan farkın yazıyor.",
+ "metin": "Kamu İlan uygulamasının yeni adı: Atanır mıyım? Bilgilerin aynen duruyor.",
  "liste": [
-  "Uygulamanın rengi adaçayı yeşili oldu.",
-  "Risk renklerinin yanında puanının tabandan tam kaç puan yüksek veya düşük olduğu yazıyor.",
-  "Güvenli sayılmak için artık en az 5 puan fark gerekiyor. Bu yüzden bazı ilanların rengi değişmiş olabilir."
+  "Kamu İlan uygulamasının yeni adı: Atanır mıyım?",
+  "Kayıtlı bilgilerin ve takip ettiğin ilanlar aynen duruyor.",
+  "Ana ekrandaki simgenin altında eski ad kalabilir. Uygulama yine de aynı, silmene gerek yok."
  ]
 }

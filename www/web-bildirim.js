@@ -14,7 +14,7 @@
     d.append(h, u, k); d.addEventListener('close', () => { const m = d.querySelector('#msg'); if (m) document.body.append(m); d.remove() }); document.body.append(d); d.showModal(); k.focus();
   };
   const json = async f => { const r = await fetch(f, { cache: 'no-store' }); if (!r.ok) throw 0; return r.json() };
-  const surumGoster = v => { if (!v.liste?.length) return; pencere('Kamu İlan yenilendi', v.liste); ls('kie-yenilik', v.no) };
+  const surumGoster = v => { if (!v.liste?.length) return; pencere('Atanır mıyım? yenilendi', v.liste); ls('kie-yenilik', v.no) };
   // u: ?b=surum veya ?b=ilan&i=kimlik,kimlik. Yazılar adresten değil, sitenin kendi dosyalarından alınır.
   const goster = async u => {
     const q = new URL(u, location.href).searchParams;
@@ -74,7 +74,7 @@
     if (!y.ok) throw Error('kayıt ' + y.status);
     ls('kie-bld-anahtar', a); ls('kie-bld-kayit', imza); ls('kie-bld-zaman', Date.now());
   };
-  const KAPALI = ['Bildirimler kapalı', 'Açmak için iPhone\'da Ayarlar > Bildirimler > Kamu İlan bölümünden izin ver.'];
+  const KAPALI = ['Bildirimler kapalı', 'Açmak için iPhone\'da Ayarlar > Bildirimler > Atanır mıyım? bölümünden izin ver.'];
   async function ac(e) {
     const b = e.currentTarget; b.disabled = true;
     // İzin, dokunuşun hemen ardından istenmeli; önce başka bir şey beklenirse iPhone reddeder.

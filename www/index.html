@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kamu İlan Eşleştirici</title>
+<title>Atanır mıyım?</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="simge-192.png">
 <link rel="apple-touch-icon" href="simge-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Kamu İlan">
+<meta name="apple-mobile-web-app-title" content="Atanır mıyım?">
 <meta name="theme-color" content="#a9ba9b" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#34432f" media="(prefers-color-scheme:dark)">
 <link rel="stylesheet" href="yazi.css">
 <script src="ayar.js"></script>
@@ -263,8 +263,8 @@ function neden(x,i){if(!pr||x.s==='u')return'';i??=enYakin(x);const k=x.kd[i],R=
  else{b='Kontrol etmen gereken';if(bel0(k,x)||!x.tam)L.push(`${/iskur/.test(x.url)?'İŞKUR ilan formunu uygulama açamadı, şartları başka kaynaktan da henüz doğrulanamadı.':'Şartların bir kısmı yalnızca resmî metinde yazıyor.'} Uygun olup olmadığın kesin değil, resmî metni açıp kontrol et.`);if(!bel0(k,x))for(const z of c)L.push(esc(z[1]));else if(!x.ik&&x.t==='isci')L.push('Özellikle ikamet şartına bak'+(yerler(x)[0]?.[1]?`: formda ${esc(yerler(x)[0][1])} ilçesinde oturma şartı olabilir`+(pr.il?` <b>(senin kayıtlı adresin ${esc([pr.il,pr.ilce].filter(Boolean).join(' / '))})</b>`:''):'')+'.');if(k.dk&&!/ilan formunda/.test(k.dk))L.push(esc(k.dk))}
  return L.length?`<div class="nd ${R.s}"><b>${b}</b>${çok?`<p>${no.length&&x.s==='n'?`${x.kd.length} kadronun hiçbirine uymuyorsun. En yakını: `:''}${esc(k.u)}</p>`:''}<ul>${L.map(t=>`<li>${t}</li>`).join('')}</ul>${x.alt&&no.length?`<p class="kay">Kaynak haber: ${esc(x.alt.a)}. Resmî formla karşılaştır.</p>`:''}</div>`:''}
 const EPOSTA='tahaonurbicen@hotmail.com',INDIR='https://tahaonur26.github.io/kamu-ilan/indir/';
-const hataP=x=>'mailto:'+EPOSTA+'?subject='+encodeURIComponent('Kamu İlan hata bildirimi: '+x.k+', '+x.b)+'&body='+encodeURIComponent('Yanlış olan bilgi:\r\n\r\nDoğrusu:\r\n\r\n---\r\nİlan: '+x.k+', '+x.b+'\r\nİlan kodu: '+x.id+'\r\nResmî metin: '+x.url+'\r\nSürüm: '+(typeof SURUM==='undefined'?'web':'Android 1.'+SURUM));
-const paylas=async x=>{const t=`${x.b}\n${x.k}\nYer: ${yerT(x)}\nSon başvuru: ${trh(x.son)}${x.saat?', '+x.saat:''}\nResmî ilan: ${x.url}\n\nŞartlarına uyup uymadığını Kamu İlan uygulamasında gör:\n${INDIR}`;
+const hataP=x=>'mailto:'+EPOSTA+'?subject='+encodeURIComponent('Atanır mıyım? hata bildirimi: '+x.k+', '+x.b)+'&body='+encodeURIComponent('Yanlış olan bilgi:\r\n\r\nDoğrusu:\r\n\r\n---\r\nİlan: '+x.k+', '+x.b+'\r\nİlan kodu: '+x.id+'\r\nResmî metin: '+x.url+'\r\nSürüm: '+(typeof SURUM==='undefined'?'web':'Android 1.'+SURUM));
+const paylas=async x=>{const t=`${x.b}\n${x.k}\nYer: ${yerT(x)}\nSon başvuru: ${trh(x.son)}${x.saat?', '+x.saat:''}\nResmî ilan: ${x.url}\n\nŞartlarına uyup uymadığını Atanır mıyım? uygulamasında gör:\n${INDIR}`;
  if(window.Kopru?.paylas){Kopru.paylas(t);return}
  if(navigator.share)try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(t);msg('İlan bilgisi kopyalandı. İstediğin sohbete yapıştırabilirsin.')}catch{msg('Paylaşılamadı. Resmî ilan bağlantısını kopyalayıp gönderebilirsin.')}};
