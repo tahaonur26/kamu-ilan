@@ -1,0 +1,51 @@
+// Ana ekrana eklenen web sürümünü (iPhone) kullananlara yeni ilan bildirimi gönderir. Gece 22.00-08.00 arası bekler.
+import { readFileSync } from 'node:fs';
+import { createSign } from 'node:crypto';
+import webpush from 'web-push';
+
+if (!process.env.FIREBASE_SUNUCU) { console.log('FIREBASE_SUNUCU eklenmemiş, web bildirimi kapalı.'); process.exit(0); }
+const h = JSON.parse(process.env.FIREBASE_SUNUCU), D = `projects/${h.project_id}/databases/(default)/documents`, KOK = (process.env.FIRESTORE_KOK || 'https://firestore.googleapis.com') + '/v1/';
+const HEDEF = process.env.HEDEF_DENEME ? /^https:\/\/127\.0\.0\.1:/ : /^https:\/\/(web\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com)\//;
+async function giris() {
+  if (process.env.FIRESTORE_KOK) return 'owner';
+  const b = o => Buffer.from(JSON.stringify(o)).toString('base64url'), t = Math.floor(Date.now() / 1000);
+  const g = `${b({ alg: 'RS256', typ: 'JWT' })}.${b({ iss: h.client_email, scope: 'https://www.googleapis.com/auth/datastore', aud: h.token_uri, iat: t, exp: t + 3000 })}`;
+  const r = await fetch(h.token_uri, { method: 'POST', body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${g}.${createSign('RSA-SHA256').update(g).sign(h.private_key, 'base64url')}` }) });
+  if (!r.ok) throw new Error('Firebase girişi olmadı: ' + r.status);
+  return (await r.json()).access_token;
+}
+const tok = await giris();
+const fs = async (yol, o = {}) => {
+  const r = await fetch(KOK + D + yol, { ...o, headers: { authorization: `Bearer ${tok}`, 'content-type': 'application/json' } });
+  if (r.status === 404 && !o.method) { const j = await r.json(); if (/database/i.test(j.error?.message) && !/Document/.test(j.error.message)) throw new Error('Firestore veritabanı açılmamış.'); return null }
+  if (!r.ok) throw new Error(`Firestore ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  return r.json();
+};
+const yaz = (yol, o) => fs(yol, { method: 'PATCH', body: JSON.stringify({ fields: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { stringValue: v }])) }) });
+
+// Gönderim anahtarı ilk çalışmada üretilir; gizli yarısını yalnızca sunucu hesabı okuyabilir.
+let g = await fs('/ayar/gizli');
+if (!g) { const k = webpush.generateVAPIDKeys(); await yaz('/ayar/gizli', { acik: k.publicKey, gizli: k.privateKey }); g = await fs('/ayar/gizli'); console.log('Gönderim anahtarı oluşturuldu.'); }
+const vapid = { subject: 'https://tahaonur26.github.io/kamu-ilan/', publicKey: g.fields.acik.stringValue, privateKey: g.fields.gizli.stringValue };
+if ((await fs('/ayar/acik'))?.fields.k.stringValue !== vapid.publicKey) await yaz('/ayar/acik', { k: vapid.publicKey });
+
+const an = process.env.AN ? new Date(process.env.AN) : new Date(), saat = +an.toLocaleString('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', hour12: false }), bugun = an.toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' });
+const L = JSON.parse(readFileSync(process.env.LISTE || 'www/ilanlar.json', 'utf8')), once = await fs('/ayar/durum');
+const eski = new Set(once ? JSON.parse(once.fields.ilanlar.stringValue) : []), yeni = L.filter(x => !eski.has(x.id) && x.son >= bugun);
+const kaydet = () => yaz('/ayar/durum', { ilanlar: JSON.stringify([...new Set([...eski, ...L.map(x => x.id)])]) });
+if (!once) { await kaydet(); console.log('İlk çalışma: mevcut ilanlar kaydedildi, bildirim gönderilmedi.'); process.exit(0); }
+if (!yeni.length) { console.log('Yeni ilan yok.'); process.exit(0); }
+if (saat >= 22 || saat < 8) { console.log(`${yeni.length} yeni ilan sabah bildirilecek.`); process.exit(0); }
+await kaydet(); // önce kaydet: yarıda kalırsa aynı ilan ikinci kez bildirilmesin
+const m = yeni.slice(0, 3).map(x => `${x.k}: ${x.b}`).join('\n') + (yeni.length > 3 ? `\nve ${yeni.length - 3} ilan daha` : '');
+const govde = JSON.stringify({ b: yeni.length === 1 ? 'Yeni kamu ilanı' : `${yeni.length} yeni kamu ilanı`, m, t: yeni[0].id });
+const A = []; let s = '';
+do { const r = await fs('/aboneler?pageSize=300' + (s && '&pageToken=' + encodeURIComponent(s))); A.push(...(r.documents || [])); s = r.nextPageToken } while (s);
+let ok = 0, silinen = 0, hata = 0;
+for (let i = 0; i < A.length; i += 20) await Promise.all(A.slice(i, i + 20).map(async d => {
+  const f = d.fields, e = f.e?.stringValue || ''; if (!HEDEF.test(e)) return;
+  try { await webpush.sendNotification({ endpoint: e, keys: { p256dh: f.p.stringValue, auth: f.a.stringValue } }, govde, { vapidDetails: vapid, TTL: 43200, urgency: 'high', timeout: 15000 }); ok++ }
+  catch (x) { if (x.statusCode === 404 || x.statusCode === 410) { await fs('/aboneler/' + d.name.split('/').pop(), { method: 'DELETE' }); silinen++ } else { hata++; console.log('Gönderilemedi:', x.statusCode || x.code || x.name) } }
+}));
+console.log(`${yeni.length} yeni ilan. Gönderildi: ${ok}, silinen eski kayıt: ${silinen}, hata: ${hata}`);
+process.exit(hata && !ok ? 1 : 0);

@@ -1,0 +1,22 @@
+name: iPhone bildirimi
+on:
+  push:
+    branches: [main]
+    paths: ['www/ilanlar.json', '.github/betik/web-bildir.mjs', '.github/workflows/web-bildirim.yml']
+  schedule:
+    - cron: '23 5 * * *' # 08.23, gece bekleyenler
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: web-bildirim }
+jobs:
+  gonder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --ignore-scripts --no-package-lock --prefix .github/betik web-push@3.6.7
+      - run: node .github/betik/web-bildir.mjs
+        env:
+          FIREBASE_SUNUCU: ${{ secrets.FIREBASE_SUNUCU }}
