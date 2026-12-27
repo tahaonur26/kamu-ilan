@@ -1,9 +1,10 @@
 {
- "no": 9,
+ "no": 9.1,
  "hemen": false,
- "metin": "Risk renklerinin yanında artık puanının tabandan ne kadar yüksek veya düşük olduğu yazıyor.",
+ "metin": "Uygulama adaçayı yeşili oldu, risk renklerinin yanında tam puan farkın yazıyor.",
  "liste": [
-  "Risk renklerinin yanında puanının geçmiş tabandan kaç puan yüksek veya düşük olduğu yazıyor.",
+  "Uygulamanın rengi adaçayı yeşili oldu.",
+  "Risk renklerinin yanında puanının tabandan tam kaç puan yüksek veya düşük olduğu yazıyor.",
   "Güvenli sayılmak için artık en az 5 puan fark gerekiyor. Bu yüzden bazı ilanların rengi değişmiş olabilir."
  ]
 }
