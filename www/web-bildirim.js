@@ -3,25 +3,49 @@
   const PROJE = 'kamu-ilan-484e0', KOK = 'https://firestore.googleapis.com/v1/';
   if (window.Capacitor?.isNativePlatform?.() || window.Kopru) return;
   const ls = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v) } catch { return null } };
+  // Bildirimin içeriği ve yenilikler ayrı bir pencerede gösterilir.
+  const el = (t, m, c) => { const x = document.createElement(t); if (m) x.textContent = m; if (c) x.style.cssText = c; return x };
+  const pencere = (baslik, satirlar) => {
+    document.getElementById('bil')?.remove();
+    const d = el('dialog'), u = el('ul', '', 'margin:14px 0 18px;padding:0;display:grid;gap:12px;list-style:none'), k = el('button', 'Kapat');
+    d.id = 'bil'; d.style.cssText = 'margin:auto;width:calc(100% - 32px);max-width:480px;max-height:80dvh;border-radius:20px;padding:20px;box-sizing:border-box'; d.setAttribute('aria-labelledby', 'bilB');
+    const h = el('h2', baslik, 'margin:0;font-size:24px'); h.id = 'bilB'; k.className = 'go'; k.onclick = () => d.close();
+    for (const x of satirlar) { const l = el('li', '', 'display:block;margin:0;padding:12px 14px;border-radius:12px;background:var(--card)'); l.append(...[x].flat()); u.append(l) }
+    d.append(h, u, k); d.addEventListener('close', () => { const m = d.querySelector('#msg'); if (m) document.body.append(m); d.remove() }); document.body.append(d); d.showModal(); k.focus();
+  };
+  const json = async f => { const r = await fetch(f, { cache: 'no-store' }); if (!r.ok) throw 0; return r.json() };
+  const surumGoster = v => { if (!v.liste?.length) return; pencere('Kamu İlan yenilendi', v.liste); ls('kie-yenilik', v.no) };
+  // u: ?b=surum veya ?b=ilan&i=kimlik,kimlik. Yazılar adresten değil, sitenin kendi dosyalarından alınır.
+  const goster = async u => {
+    const q = new URL(u, location.href).searchParams;
+    if (q.get('b') === 'surum') { surumGoster(await json('surum.json')); return true }
+    if (q.get('b') !== 'ilan') return false;
+    const ids = (q.get('i') || '').split(','), L = (await json('ilanlar.json')).filter(x => ids.includes(x.id)); if (!L.length) return false;
+    pencere(L.length === 1 ? 'Yeni kamu ilanı' : 'Yeni kamu ilanları', L.map(x => {
+      const b = el('button', x.b, 'display:block;background:none;padding:6px 0;min-height:0;text-align:left;white-space:normal'); b.dataset.ac = x.id; b.addEventListener('click', () => document.getElementById('bil').close());
+      return [b, el('div', x.k), el('div', 'Son başvuru: ' + new Date(x.son + 'T12:00:00Z').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'UTC' }))];
+    })); return true;
+  };
+  const bekleyen = async () => { try { const c = await caches.open('bildirim'), r = await c.match('son'); if (!r) return; const v = await r.json(); await c.delete('son'); return Date.now() - v.z < 864e5 ? v.u : undefined } catch {} };
   // Neler yeni: surum.json'daki sayı artınca, uygulamayı daha önce kullanmış olana bir kez gösterilir.
   const yenilik = async () => {
-    try {
-      const v = await (await fetch('surum.json', { cache: 'no-store' })).json(), g = ls('kie-yenilik'), eski = g || ls('kie-profil') || ls('kie-takip') || ls('kie-bld-kayit');
-      if (!eski) { ls('kie-yenilik', v.no); return }
-      if (+g >= v.no || !v.liste?.length || document.getElementById('yni')) return;
-      const k = document.createElement('div'); k.id = 'yni'; k.setAttribute('role', 'status'); k.style.cssText = 'background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px';
-      k.innerHTML = '<b>Kamu İlan yenilendi</b><ul style="margin:8px 0 14px;padding-left:20px;display:grid;gap:6px;list-style:disc"></ul><button class="go">Tamam</button>';
-      for (const x of v.liste) { const l = document.createElement('li'); l.style.cssText = 'display:list-item;background:none;padding:0;margin:0'; l.textContent = x; k.children[1].append(l) }
-      k.lastChild.onclick = () => { ls('kie-yenilik', v.no); k.remove() };
-      (document.getElementById('not') || document.body).prepend(k);
-    } catch {}
+    const v = await json('surum.json'), g = ls('kie-yenilik');
+    if (!(g || ls('kie-profil') || ls('kie-takip') || ls('kie-bld-kayit'))) ls('kie-yenilik', v.no); else if (!(+g >= v.no)) surumGoster(v);
   };
-  yenilik();
-  // Bildirime dokununca liste tazelenir; kaydedilmemiş form varsa sayfa yenilenmez.
   let degisti = false;
   document.addEventListener('input', e => { if (e.target.closest('#form,#belF')) degisti = true });
   document.addEventListener('submit', () => degisti = false);
-  navigator.serviceWorker?.addEventListener('message', e => { if (e.data === 'tazele') degisti ? yenilik() : location.reload() });
+  (async () => {
+    const q = location.search; try {
+      const b = await bekleyen();
+      if (/[?&]b=/.test(q)) history.replaceState(null, '', location.pathname);
+      if (!((/[?&]b=/.test(q) && await goster(q)) || (b && await goster(b)))) await yenilik();
+    } catch {}
+  })();
+  // Uygulama açıkken: liste de tazelensin diye sayfa yeni adresle açılır; kaydedilmemiş form varsa yalnızca pencere gösterilir.
+  const ac_ = async u => { if (!u) return; if (degisti) await goster(u).catch(() => {}); else { const a = new URL(u, location.href); if (a.origin === location.origin) location.replace(a.pathname + a.search + (a.search ? '&' : '?') + 'z=' + Date.now()) } };
+  navigator.serviceWorker?.addEventListener('message', async e => { if (e.data?.ac) { await bekleyen(); ac_(e.data.ac) } });
+  document.addEventListener('visibilitychange', async () => { if (!document.hidden) ac_(await bekleyen()) });
   if (!PROJE) return;
   const D = `projects/${PROJE}/databases/(default)/documents`;
   const ana = navigator.standalone || matchMedia('(display-mode: standalone)').matches, ios = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

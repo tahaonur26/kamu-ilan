@@ -46,13 +46,16 @@ if (!yeni.length && !yenilik) { console.log('Yeni ilan veya yenilik yok.'); proc
 if ((saat >= 22 || saat < 8) && !(yenilik && S.hemen)) { console.log(`${yeni.length} yeni ilan${yenilik ? ' ve yenilik' : ''} sabah bildirilecek.`); process.exit(0); }
 await kaydet(); // önce kaydet: yarıda kalırsa aynı ilan ikinci kez bildirilmesin
 const m = yeni.slice(0, 3).map(x => `${x.k}: ${x.b}`).join('\n') + (yeni.length > 3 ? `\nve ${yeni.length - 3} ilan daha` : '');
+const SITE = 'https://tahaonur26.github.io/kamu-ilan/www/index.html';
+// iOS 18.4+ için bildirimsel biçim (web_push); eski sürümlerde sw.js b, m, t alanlarını kullanır.
+const paket = ({ u, ...g }) => ({ ...g, web_push: 8030, notification: { title: g.b, body: g.m, navigate: SITE + u, tag: g.t } });
 const govdeler = [];
-if (yeni.length) govdeler.push({ b: yeni.length === 1 ? 'Yeni kamu ilanı' : `${yeni.length} yeni kamu ilanı`, m, t: yeni[0].id });
-if (yenilik) govdeler.push({ b: 'Kamu İlan yenilendi', m: S.metin, t: 'surum' });
+if (yeni.length) govdeler.push({ b: yeni.length === 1 ? 'Yeni kamu ilanı' : `${yeni.length} yeni kamu ilanı`, m, t: yeni[0].id, u: '?b=ilan&i=' + yeni.slice(0, 20).map(x => encodeURIComponent(x.id)).join(',') });
+if (yenilik) govdeler.push({ b: 'Kamu İlan yenilendi', m: S.metin, t: 'surum', u: '?b=surum' });
 let ok = 0, silinen = 0, hata = 0;
 for (let i = 0; i < A.length; i += 20) await Promise.all(A.slice(i, i + 20).map(async d => {
   const f = d.fields, e = f.e?.stringValue || ''; if (!HEDEF.test(e)) return;
-  try { for (const g of govdeler) await webpush.sendNotification({ endpoint: e, keys: { p256dh: f.p.stringValue, auth: f.a.stringValue } }, JSON.stringify(g), { vapidDetails: vapid, TTL: 43200, urgency: 'high', timeout: 15000 }); ok++ }
+  try { for (const g of govdeler) await webpush.sendNotification({ endpoint: e, keys: { p256dh: f.p.stringValue, auth: f.a.stringValue } }, JSON.stringify(paket(g)), { vapidDetails: vapid, TTL: 43200, urgency: 'high', timeout: 15000 }); ok++ }
   catch (x) { if (x.statusCode === 404 || x.statusCode === 410) { await fs('/aboneler/' + d.name.split('/').pop(), { method: 'DELETE' }); silinen++ } else { hata++; console.log('Gönderilemedi:', x.statusCode || x.code || x.name) } }
 }));
 console.log(`${yeni.length} yeni ilan${yenilik ? ', 1 yenilik' : ''}. Gönderilen kişi: ${ok}, silinen eski kayıt: ${silinen}, hata: ${hata}`);
