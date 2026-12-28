@@ -5,8 +5,13 @@ import { createSign } from 'node:crypto';
 
 const { OLAY, ONCEKI, SURUM_ETIKETI, FIREBASE_SUNUCU, FCM_KOK } = process.env;
 const sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-let veri;
-if (OLAY === 'release') {
+let veri, gorunen;
+if (OLAY === 'gunluk') {
+  // Uygulama kapalıyken telefon bunu kendisi gösterir (1.12 ve sonrası); uygulama açıksa gösterilmez.
+  const g = JSON.parse(readFileSync('.github/betik/gunluk.json', 'utf8'));
+  veri = { tur: 'gunluk' };
+  gorunen = { notification: { title: g.baslik, body: g.metin }, ek: { ttl: '9000s', notification: { channel_id: 'ilan', icon: 'ic_bildirim', color: '#5f7552', tag: 'gunluk' } } };
+} else if (OLAY === 'release') {
   if (!/^android-1\.\d{1,6}$/.test(SURUM_ETIKETI || '')) { console.log('Android sürümü değil.'); process.exit(0); }
   veri = { tur: 'surum' };
 } else {
@@ -30,7 +35,7 @@ const y = await fetch(h.token_uri, { method: 'POST', body: new URLSearchParams({
 if (!y.ok) { console.log('::error::Firebase girişi olmadı: ' + y.status); process.exit(1); }
 const r = await fetch(`${FCM_KOK || 'https://fcm.googleapis.com'}/v1/projects/${h.project_id}/messages:send`, {
   method: 'POST', headers: { authorization: `Bearer ${(await y.json()).access_token}`, 'content-type': 'application/json' },
-  body: JSON.stringify({ message: { topic: 'liste', data: veri, android: { priority: 'high', ttl: '14400s', collapse_key: veri.tur } } })
+  body: JSON.stringify({ message: { topic: 'liste', data: veri, ...(gorunen && { notification: gorunen.notification }), android: { priority: 'high', ttl: '14400s', collapse_key: veri.tur, ...gorunen?.ek } } })
 });
 console.log(r.ok ? `İşaret gönderildi (${veri.tur}).` : `::error::Gönderilemedi (${r.status}): ${(await r.text()).slice(0, 300)}`);
 process.exit(r.ok ? 0 : 1);

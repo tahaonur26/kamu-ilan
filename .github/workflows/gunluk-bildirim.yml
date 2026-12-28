@@ -1,0 +1,34 @@
+name: Akşam hatırlatması
+# Her akşam 19.30'da (İstanbul) "İlanlara göz attın mı?" bildirimi. Metin: .github/betik/gunluk.json
+# GitHub zamanlı işleri geç başlatabildiği için erken başlar ve 19.30'u bekler.
+on:
+  schedule:
+    - cron: '37 15 * * *' # 18.37
+  push:
+    branches: [main]
+    paths: ['.github/workflows/gunluk-bildirim.yml']
+permissions:
+  contents: read
+concurrency: { group: gunluk-bildirim, cancel-in-progress: true } # aynı akşam iki kez gitmesin
+jobs:
+  gonder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --ignore-scripts --no-package-lock --prefix .github/betik web-push@3.6.7
+      - id: bekle
+        run: |
+          fark=$(( $(TZ=Europe/Istanbul date -d '19:30' +%s) - $(date +%s) ))
+          saat=$(TZ=Europe/Istanbul date +%-H)
+          if [ "$fark" -gt 0 ] && [ "$fark" -le 10800 ]; then echo "19.30'a $fark saniye var, bekleniyor."; sleep "$fark"; echo gonder=1 >> "$GITHUB_OUTPUT"
+          elif [ "$fark" -le 0 ] && [ "$saat" -lt 22 ] && [ "$GITHUB_EVENT_NAME" = schedule ]; then echo "Geç başladı, hemen gönderiliyor."; echo gonder=1 >> "$GITHUB_OUTPUT"
+          else echo 'Bu saatte gönderilmez.'; fi
+      - if: steps.bekle.outputs.gonder == '1'
+        run: node .github/betik/android-bildir.mjs
+        env: { OLAY: gunluk, FIREBASE_SUNUCU: '${{ secrets.FIREBASE_SUNUCU }}' }
+      - if: ${{ !cancelled() && steps.bekle.outputs.gonder == '1' }}
+        run: node .github/betik/web-bildir.mjs
+        env: { OLAY: gunluk, FIREBASE_SUNUCU: '${{ secrets.FIREBASE_SUNUCU }}' }
