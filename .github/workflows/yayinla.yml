@@ -1,0 +1,59 @@
+name: Android sürümünü yayınla
+# Yalnızca surum/1.N dalı gönderilince çalışır. Dal, imzalı yayin/kamu-ilan.apk ve yayin/notlar.txt dosyalarını taşır.
+# Sürüm zaten yayındaysa deneme yapar: görünmeyen bir taslak açıp siler, yayındaki sürüme dokunmaz.
+on:
+  push:
+    branches: ['surum/1.*']
+permissions:
+  contents: write
+concurrency: { group: yayinla }
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DAL: ${{ github.ref_name }}
+      IMZA: 3369d8c5952b1804dcc20338d4aea362c4556a87475c24d2507bc29b4d2a3726
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dosyayı denetle
+        run: |
+          set -euo pipefail
+          [[ "$DAL" =~ ^surum/1\.([0-9]{1,6})$ ]] || { echo "::error::Dal adı surum/1.N olmalı."; exit 1; }
+          N=${BASH_REMATCH[1]}; A=yayin/kamu-ilan.apk
+          B=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$B/apksigner" verify --print-certs "$A" > /tmp/imza
+          [ "$(grep -oE '[0-9a-f]{64}' /tmp/imza | head -1)" = "$IMZA" ] || { echo '::error::İmza farklı.'; exit 1; }
+          "$B/aapt2" dump badging "$A" > /tmp/paket
+          grep -q "^package: name='com.kamuilan.app' versionCode='$N' versionName='1.$N'" /tmp/paket || { echo '::error::Paket adı veya sürüm uymuyor.'; exit 1; }
+          if grep -q application-debuggable /tmp/paket; then echo '::error::Hata ayıklama sürümü yayınlanamaz.'; exit 1; fi
+          SON=$(gh release list --exclude-drafts --limit 100 --json tagName --jq '[.[].tagName | select(test("^android-1\\.[0-9]+$")) | split(".")[1] | tonumber] | max // 0')
+          echo "Dosya 1.$N, yayındaki son sürüm 1.$SON. İmza ve paket doğru."
+          [ "$N" -ge "$SON" ] || { echo '::error::Daha yeni bir sürüm yayında.'; exit 1; }
+          echo "N=$N" >> "$GITHUB_ENV"; [ "$N" -gt "$SON" ] && echo YENI=1 >> "$GITHUB_ENV" || echo YENI= >> "$GITHUB_ENV"
+      - name: Deneme (taslak aç, sil)
+        if: env.YENI == ''
+        run: |
+          set -euo pipefail
+          gh release create deneme-taslak yayin/kamu-ilan.apk --draft --target main --title Deneme --notes Deneme > /dev/null
+          gh release view deneme-taslak --json isDraft,assets --jq '"Taslak: \(.isDraft), dosya: \(.assets[0].name) \(.assets[0].size)"'
+          gh release delete deneme-taslak --yes; echo 'Deneme tamam, taslak silindi. Yayındaki sürüme dokunulmadı.'
+      - name: Yayınla
+        if: env.YENI == '1'
+        run: |
+          set -euo pipefail
+          gh release create "android-1.$N" yayin/kamu-ilan.apk --target main --latest --title "Atanır mıyım? 1.$N (Android)" --notes-file yayin/notlar.txt
+          for i in 1 2 3 4 5 6; do
+            curl -sSL -o /tmp/inen.apk "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/kamu-ilan.apk" && cmp -s /tmp/inen.apk yayin/kamu-ilan.apk && { echo 'İndirme linki yeni dosyayı veriyor.'; exit 0; }
+            sleep 10
+          done
+          echo '::error::İndirme linki yeni dosyayı vermiyor.'; exit 1
+      - name: Telefonlara haber ver
+        if: env.YENI == '1'
+        run: node .github/betik/android-bildir.mjs
+        env:
+          OLAY: release
+          SURUM_ETIKETI: android-1.${{ env.N }}
+          FIREBASE_SUNUCU: ${{ secrets.FIREBASE_SUNUCU }}
+      - name: Taşıma dalını sil
+        run: git push origin --delete "$DAL"
