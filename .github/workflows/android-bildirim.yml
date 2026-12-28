@@ -1,0 +1,27 @@
+name: Android anlık bildirim
+on:
+  push:
+    branches: [main]
+    paths: ['www/ilanlar.json']
+  release:
+    types: [published]
+  schedule:
+    - cron: '23 5 * * *' # 08.23, gece bekleyenler
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: android-bildirim }
+jobs:
+  gonder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node .github/betik/android-bildir.mjs
+        env:
+          OLAY: ${{ github.event_name }}
+          ONCEKI: ${{ github.event.before }}
+          SURUM_ETIKETI: ${{ github.event.release.tag_name }}
+          FIREBASE_SUNUCU: ${{ secrets.FIREBASE_SUNUCU }}
