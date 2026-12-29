@@ -1,10 +1,9 @@
 {
- "no": 13,
+ "no": 14,
  "hemen": false,
- "metin": "Tercih robotu geldi: ÖSYM atamalarında bölümüne ve puanına uyan kadroları gör, tercih listeni hazırla.",
+ "metin": "Sağlık Bakanlığı merkezi ataması artık ana ekranda. Kutucuğa dokun, bölümüne ve puanına uyan kadroları gör.",
  "liste": [
-  "Tercih robotu geldi. Alttaki Tercih düğmesinden bölümüne ve puanına uyan kadroları görüp tercih listeni hazırlayabilirsin.",
-  "Nitelik kodları açıklamasıyla yazıyor, uymayanlar kırmızı görünüyor.",
-  "Geri tuşu artık uygulamadan çıkmıyor, bir önceki ekrana dönüyor."
+  "ÖSYM'de tercihleri açık olan merkezi atamalar ana ekranın üstünde görünüyor. Dokununca tercih robotu açılıyor.",
+  "Uygulama açık kalsa bile tercih dönemleri kendiliğinden yenileniyor."
  ]
 }

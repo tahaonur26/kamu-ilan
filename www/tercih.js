@@ -17,6 +17,7 @@ const st=document.createElement('style');st.textContent=`
 #tdet,#tlis{height:100%;height:100dvh;margin:0 auto}#tT .sr{display:flex;gap:8px;flex-wrap:wrap}#tT .sr button{min-width:48px;padding:0 14px}#tT .bk{display:flex;gap:12px;align-items:start}#tT .no_{flex:none;min-width:34px;height:34px;border-radius:17px;background:var(--blue);color:var(--on);display:grid;place-items:center;font-weight:700}
 #tLW{display:grid;gap:12px;scroll-margin-top:calc(84px + var(--ust))}#tLW[hidden]{display:none}#tTab{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:sticky;top:var(--ust);z-index:2;background:var(--bg);padding:8px 0}#tTab[hidden]{display:none}#tTab button{min-height:56px;padding:6px 8px;background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:17px;line-height:1.2}#tTab small{margin:2px 0 0;font-weight:400;color:inherit}#tTab [aria-pressed=true]{background:var(--blue);color:var(--on);border-color:var(--blue)}#tTab .uz{color:var(--tk);border-color:color-mix(in srgb,var(--tk) 45%,transparent);background:color-mix(in srgb,var(--tk) 9%,var(--card))}#tTab .uz[aria-pressed=true]{background:var(--tkb);color:var(--tku);border-color:var(--tkb)}#tN2{color:var(--tk)}.tdh{width:100%}
 .dbas{padding-bottom:8px!important}.dbas .ik{display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:4px 16px 4px 6px;background:none;color:var(--ink);font-size:19px;font-weight:700;border-radius:27px}.dbas .ik i{width:46px;height:46px;border-radius:50%;background:var(--tint);color:var(--blue);display:grid;place-items:center;flex:none}.dbas .ik svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.dbas .ik:active i{background:var(--blue);color:var(--on)}
+#tKutu{display:grid;gap:8px;margin-bottom:14px}#tKutu[hidden]{display:none}#tKutu button{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:0 12px;text-align:left;background:var(--tint);color:var(--ink);border:2px solid var(--blue);border-radius:14px;font-size:clamp(12px,3.75vw,17px);font-weight:700}#tKutu span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tKutu i{flex:none;color:var(--blue);font:700 22px/1 Figtree,sans-serif}
 nav button{max-width:160px;font-size:13px}`;document.head.append(st);
 
 /* ---- ekran ---- */
@@ -33,11 +34,12 @@ const sec=document.createElement('section');sec.id='vTercih';sec.hidden=true;sec
 <details class="b"><summary>Robot nasıl çalışıyor?</summary><p id="tNas"></p></details><button type="button" id="tBar" hidden></button>`;
 $('vProfil').after(sec);
 for(const[id,b]of[['tdet','Kadro ayrıntısı'],['tlis','Tercih listen']]){const d=document.createElement('dialog');d.id=id;d.setAttribute('aria-label',b);d.innerHTML=`<div class="dbas"><button class="ik" data-k>${IK.geri}</button></div><div class="dic"></div><div class="dalt"></div>`;document.body.append(d);d.querySelector('[data-k]').onclick=()=>AM.kapa(d);d.addEventListener('cancel',e=>{e.preventDefault();AM.kapa(d)})}
+const ku=document.createElement('div');ku.id='tKutu';ku.hidden=true;$('vIlan').before(ku);
 const nb=document.createElement('button');nb.dataset.v='tercih';nb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Tercih';document.querySelector('nav [data-v=takip]').before(nb);
 
 /* ---- veri ---- */
 let L=null,AL=null,D=null,don='',V=[],goz=30,goz2=30,sk='u',yuk='';const depo={};
-const al=async f=>{const k=[...new Set([AM.adres(),''])];let h;for(const u of k)try{const r=await fetch(u+'tercih/'+f,u?{cache:'no-cache',signal:AbortSignal.timeout(25000)}:undefined);if(!r.ok)throw 0;return await r.json()}catch(e){h=e}throw h||0};
+const al=async(f,yeni)=>{const k=yeni?[AM.adres()]:[...new Set([AM.adres(),''])];let h;for(const u of k)try{const r=await fetch(u+'tercih/'+f,u||yeni?{cache:'no-cache',signal:AbortSignal.timeout(25000)}:undefined);if(!r.ok)throw 0;return await r.json()}catch(e){h=e}throw h||0};
 /* Kişisel seçimler: kişi başına {alan:{düzey:kod}, edu, l:{dönem:[kadro kodu]}} */
 let mem=null;const kay=()=>mem||LS.get('kie-tercih')||{},kisi=()=>AM.kisi(),ben=()=>kay()[kisi()]||{},yaz=o=>{const t=kay();t[kisi()]={...ben(),...o};if(LS.set('kie-tercih',t))mem=null;else{mem=t;AM.msg('Seçimin bu oturumda duruyor, telefona kaydedilemedi.')}};
 const lk=()=>(x=>x?.dosya||don)(L?.find(y=>y.kod===don)),lis=()=>ben().l?.[lk()]||[],lisY=a=>yaz({l:{...ben().l,[lk()]:a}});
@@ -149,6 +151,17 @@ function ek(k){let l=[...lis()];if(l.includes(k))l=l.filter(x=>x!==k);else{if(l.
 /* ---- dönem ---- */
 async function sec_(k){don=k;sk='u';D=null;TB=null;yuk='';goz=30;goz2=30;LS.set('kie-tdon',k);ciz();const x=L.find(y=>y.kod===k);try{AL??=await al('alanlar.json');const f=x.dosya||x.kod;const d=depo[f]??=await al(f+'.json');let t=null;if(x.gecmis){t={};for(const ge of[].concat(x.gecmis)){const g=depo[ge]??=await al(ge+'.json');for(const r of g.kadro)if(r[11]!=null){const u=r[1]+'|'+g.unvan[r[3]],n=r[8].split(' ').filter(q=>/^[234]/.test(q))[0];(t[u]??=[]).push([r[4],r[11]]);if(n)(t[u+'|'+n]??=[]).push([r[4],r[11]])}}}
  if(don!==k)return;D={...d,durum:x.durum==='acik'?'acik':'sonuc'};TB=t}catch{if(don===k)yuk='Kadrolar yüklenemedi. İnternetini kontrol et, sonra döneme tekrar dokun.'}ciz()}
-async function ac(){if(!L){ciz();try{L=await al('liste.json')}catch{yuk='Tercih dönemleri yüklenemedi. İnternetini kontrol et ve yeniden aç.';ciz();return}const e=LS.get('kie-tdon');await sec_((L.find(x=>x.durum==='acik')||L.find(x=>x.kod===e)||L[0]).kod)}else ciz()}
+/* Ana ekrandaki kutucuk: tercihleri açık merkezi atamalar (liste.json, isteğe bağlı "kutu" metni) */
+let zL=0,surer=null;const bugun=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+function kutu(){const A=(L||[]).filter(x=>x.durum==='acik'&&(!x.son||x.son>=bugun()));ku.innerHTML=A.map(x=>`<button type="button" data-ku="${esc(x.kod)}"><span>${esc(x.kutu||x.ad.replace(/ \(.*$/,'')+' merkezi ataması yayınlandı')}</span><i aria-hidden="true">›</i></button>`).join('');ku.hidden=!A.length||!document.querySelector('nav [data-v=ilan][aria-current]')}
+ku.onclick=e=>{const k=e.target.closest('button')?.dataset.ku;if(!k)return;const b=don!==k||!D;if(b){don=k;D=null}nb.click()};
+new MutationObserver(kutu).observe(document.querySelector('nav'),{subtree:true,attributes:true,attributeFilter:['aria-current']});
+const listeAl=()=>surer??=(async()=>{try{L=await al('liste.json');zL=Date.now();kutu()}finally{surer=null}})();
+/* Uygulama açık kalmış olsa da dönem listesi yenilenir */
+async function tazele(){if(!L)return listeAl().catch(()=>{});if(Date.now()-zL<6e5||document.querySelector('dialog[open]'))return;zL=Date.now();let y;try{y=await al('liste.json',1)}catch{return}
+ if(document.querySelector('dialog[open]')){zL=0;return}const E=k=>JSON.stringify((k||[]).find(x=>x.kod===don)),de=E(L)!==E(y);if(JSON.stringify(y)===JSON.stringify(L)){kutu();return}const yeniA=y.find(x=>x.durum==='acik'&&!L.some(z=>z.kod===x.kod&&z.durum==='acik'));L=y;kutu();if(yeniA&&sec.hidden){don='';D=null}else if(de&&don){D=null;if(!sec.hidden)await sec_(L.some(x=>x.kod===don)?don:L[0].kod)}else if(!sec.hidden)ciz()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tazele()});
+async function ac(){if(!L){ciz();try{await listeAl()}catch{yuk='Tercih dönemleri yüklenemedi. İnternetini kontrol et ve yeniden aç.';ciz();return}}if(D)ciz();else{const e=LS.get('kie-tdon');await sec_((L.find(x=>x.kod===don)||L.find(x=>x.durum==='acik')||L.find(x=>x.kod===e)||L[0]).kod)}}
 AM.tercih={ac,yenile(){if(!sec.hidden){$('tForm').hidden=true;delete $('tForm').dataset.d;ciz()}}};
+tazele();
 })();
