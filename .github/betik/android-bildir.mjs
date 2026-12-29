@@ -11,6 +11,11 @@ if (OLAY === 'gunluk') {
   const g = JSON.parse(readFileSync('.github/betik/gunluk.json', 'utf8'));
   veri = { tur: 'gunluk' };
   gorunen = { notification: { title: g.baslik, body: g.metin }, ek: { ttl: '9000s', notification: { channel_id: 'ilan', icon: 'ic_bildirim', color: '#5f7552', tag: 'gunluk' } } };
+} else if (OLAY === 'duyuru') {
+  // Tek seferlik duyuru: .github/betik/duyuru.json değişince herkese gider.
+  const g = JSON.parse(readFileSync('.github/betik/duyuru.json', 'utf8'));
+  veri = { tur: 'duyuru' };
+  gorunen = { notification: { title: g.baslik, body: g.metin }, ek: { ttl: '86400s', notification: { channel_id: 'surum', icon: 'ic_bildirim', color: '#5f7552', tag: 'duyuru' } } };
 } else if (OLAY === 'release') {
   if (!/^android-1\.\d{1,6}$/.test(SURUM_ETIKETI || '')) { console.log('Android sürümü değil.'); process.exit(0); }
   veri = { tur: 'surum' };

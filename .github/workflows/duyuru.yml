@@ -1,0 +1,18 @@
+name: Duyuru
+# .github/betik/duyuru.json değişince Android uygulamasına tek seferlik duyuru gönderir.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/betik/duyuru.json']
+permissions:
+  contents: read
+concurrency: { group: duyuru }
+jobs:
+  gonder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node .github/betik/android-bildir.mjs
+        env: { OLAY: duyuru, FIREBASE_SUNUCU: '${{ secrets.FIREBASE_SUNUCU }}' }
