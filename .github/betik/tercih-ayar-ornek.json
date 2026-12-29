@@ -1,0 +1,25 @@
+{
+ "kok": "/PDF/KLASORU",
+ "tablo": {
+  "2": "st1.pdf",
+  "3": "st2.pdf",
+  "4": "st3.pdf"
+ },
+ "puan": {
+  "2": "sm1.pdf",
+  "3": "sm2.pdf",
+  "4": "sm3.pdf"
+ },
+ "nitelik": {
+  "hepsi": "sn.pdf"
+ },
+ "kod": "saglik-2025-5",
+ "ad": "KPSS-2025/5 Sağlık Bakanlığı",
+ "url": "https://www.osym.gov.tr/kpss20255-saglik-bakanliginin-sozlesmeli-pozisyonlarina-yerlestirme-yapmak-icin-tercih-kilavuzu-ve-tablolar",
+ "genel": "sg.pdf",
+ "toplam": {
+  "2": 1297,
+  "3": 6339,
+  "4": 7611
+ }
+}
