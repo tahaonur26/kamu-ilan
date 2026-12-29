@@ -154,7 +154,7 @@ footer{padding-block:28px;color:var(--soft);font-size:15px}footer h2{font-size:1
 <label class="f"><span>İkamet şartı</span><select id="fik"><option value="">Hepsi</option><option value="0">İkamet şartı olmayan</option><option value="1">İkamet şartı olan</option><option value="x">İkameti metinden kontrol et</option></select></label>
 <label class="f"><span>Taban puan riski</span><select id="frisk"><option value="">Hepsi</option><option value="g">Güvenli</option><option value="o">Orta riskli</option><option value="t">Riskli</option><option value="r">Çok riskli</option><option value="v">Geçmiş taban verisi yok</option></select></label>
 <label class="f"><span>Sıralama</span><select id="sira"><option value="son">Son başvurusu yakın olan önce</option><option value="kisi">Kontenjanı çok olan önce</option><option value="risk">Puan farkın yüksek olan önce</option></select></label></div><div class="act"><button class="go" id="suzK">İlanları göster</button><button id="suzT">Temizle</button></div></dialog>
-<dialog id="det" aria-labelledby="detB"><div class="dbas"><button class="sade" id="detK">Geri</button><button class="sade" id="detP">Paylaş</button></div><div id="detI"></div></dialog>
+<dialog id="det" aria-labelledby="detB"><div class="dbas"><button class="sade" id="detK">← Geri</button><button class="sade" id="detP">Paylaş</button></div><div id="detI"></div></dialog>
 
 <script>
 {
@@ -249,9 +249,10 @@ const FL={fil:'',ftur:'',fden:'',fik:'',frisk:'',sira:'son'},KISA={u:'Uygun',c:'
 const gunH=x=>{const g=fark(x.son);return`<span class="gun${g>=0&&g<=3?' acil':''}">${g<0?'Kapandı':g===0?'Bugün son':g===1?'Yarın son':g+' gün'}</span>`};
 let gorunum='ilan',onTab='tum',acikId=null,sayilar=[0,0,0];
 function bas(...a){if(a.length)sayilar=a;const[n,m,t]=sayilar,v=gorunum,q=v==='ilan'&&!pr;$('girW').hidden=!q;$('ozR').hidden=v!=='ilan'||!pr||!$('ozR').innerHTML.trim();
- kisiCiz();$('bas').textContent=v==='profil'?'Profilim':v==='takip'?'Takibim':pr?(n?n+(K.l.length>1?' ilan uygun':' ilan sana uygun'):'Tam uyan ilan yok'):'Sana uygun kamu ilanını bul';
- $('altb').textContent=v==='profil'?(pr?'Bilgilerin değişince ilanlar yeniden eşleşir.':'Bilgilerini bir kez gir, ilanlar kendiliğinden eşleşsin.'):v==='takip'?(t?t+' ilanı takip ediyorsun.':'Kaydettiğin ve başvurduğun ilanlar burada durur.'):pr?`${m} ilanı daha kontrol etmen gerekiyor, ${ilan.filter(x=>canli(x)&&x.s==='n').length} ilana başvuramazsın.${PT.some(p=>pr[p])?($('ozR').innerHTML.trim()?' Geçmiş taban puanlarına göre:':''):' Taban puan riskini görmek için KPSS puanını ekle.'}`:`${ilan.filter(canli).length||''} açık ilan var. Bilgilerini gir, şartlarına uyduklarını gösterelim.`}
-function gez(v){if(v!==gorunum)$('msg').textContent='';if(v!=='takip'&&tab==='tk')tab=pr||onTab==='tum'?onTab:'tum';if(v==='takip'&&tab!=='tk'){onTab=tab;tab='tk'}gorunum=v;$('vIlan').hidden=v==='profil';$('vProfil').hidden=v!=='profil';$('suzW').hidden=v!=='ilan';document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));bas();ciz()}
+ kisiCiz();$('bas').textContent=v==='profil'?'Profilim':v==='tercih'?'Tercih robotu':v==='takip'?'Takibim':pr?(n?n+(K.l.length>1?' ilan uygun':' ilan sana uygun'):'Tam uyan ilan yok'):'Sana uygun kamu ilanını bul';
+ $('altb').textContent=v==='profil'?(pr?'Bilgilerin değişince ilanlar yeniden eşleşir.':'Bilgilerini bir kez gir, ilanlar kendiliğinden eşleşsin.'):v==='tercih'?'ÖSYM merkezi atamalarında bölümüne ve puanına uyan kadroları bul.':v==='takip'?(t?t+' ilanı takip ediyorsun.':'Kaydettiğin ve başvurduğun ilanlar burada durur.'):pr?`${m} ilanı daha kontrol etmen gerekiyor, ${ilan.filter(x=>canli(x)&&x.s==='n').length} ilana başvuramazsın.${PT.some(p=>pr[p])?($('ozR').innerHTML.trim()?' Geçmiş taban puanlarına göre:':''):' Taban puan riskini görmek için KPSS puanını ekle.'}`:`${ilan.filter(canli).length||''} açık ilan var. Bilgilerini gir, şartlarına uyduklarını gösterelim.`}
+var geriden=false,yerS={};
+function gez(v){if(v!==gorunum)yerS[gorunum]=scrollY;if(!geriden)try{const s=history.state;if(v!=='ilan'&&!s?.p)s?.v?history.replaceState({v},''):gezT&&history.pushState({v},'');else if(v==='ilan'&&s?.v&&!s.p)history.back()}catch{}if(v!==gorunum)$('msg').textContent='';if(v!=='takip'&&tab==='tk')tab=pr||onTab==='tum'?onTab:'tum';if(v==='takip'&&tab!=='tk'){onTab=tab;tab='tk'}gorunum=v;$('vIlan').hidden=v==='profil'||v==='tercih';if($('vTercih'))$('vTercih').hidden=v!=='tercih';$('vProfil').hidden=v!=='profil';$('suzW').hidden=v!=='ilan';document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));bas();ciz();if(v==='tercih')AM.tercih?.ac()}
 const kdH=(x,i)=>{const k=x.kd[i],r=x.r[i];return`<div class="kd${pr&&r.s==='n'?' off':''}"><b>${esc(k.u)}</b>${k.n?` · ${k.n} kişi`:''}${pr?` · <span class="st ${r.s}">${DUR[r.s]}</span>`:''}<ul class="bub">${r.r.map(([s,m])=>`<li class="${pr?s:''}"><i aria-hidden="true">${!pr?'':s==='no'?'×':s==='ok'?'✓':'?'}</i><span>${esc(m)}${pr&&s==='no'?` <b>(${esc(sende(m,k)||'uymuyor')})</b>`:pr&&s==='q'?' (profilinde yok)':''}</span></li>`).join('')}</ul>${rkHtml(k,x,true)}${(m=>m?`<div class="dk">${m}</div>`:'')([k.enB?'':ys(k,x)==='0'?'Yaş üst sınırı yok.':'Yaş şartını metinden kontrol et.',k.den?'':ds(k)==='0'?'Deneyim istenmiyor.':'Deneyim şartını metinden kontrol et.',ikd(x)==='0'?'Başvuruda ikamet şartı yok.':ikd(x)==='x'&&x.t!=='isci'?'İkamet şartını metinden kontrol et.':'',x.iks?'Kazanırsan görev yerinde oturman zorunlu.':''].filter(Boolean).join(' '))}${k.dk?`<div class="dk">İlandan kontrol et: ${esc(k.dk)}</div>`:''}</div>`};
 /* Neden: şart metnine, adayın kendi değerini ekler */
 const sende=(m,k)=>{const p=pr,var_=(v,t)=>v!==''&&v!=null?t:'',den=Object.keys(DEN).find(a=>m.startsWith(DEN[a]+' işinde'))||(m.startsWith('Mesleğinde')?'meslek':'');
@@ -273,13 +274,15 @@ function detay(){const x=ilan.find(y=>y.id===acikId);if(!x)return;const off=pr&&
 ${neden(x)}${S.map(i=>kdH(x,i)).join('')}<div class="dl">${x.nt?`<p>${esc(x.nt)}</p>`:''}${yerler(x).some(y=>!y[1]&&y[0]!=='Türkiye')?'<p class="meta">Görev yerinin ilçesi henüz işlenmedi, metinden kontrol et.</p>':''}<p class="meta">Başvuru: ${esc(x.kn)}.${x.bu?'':' Başvur düğmesi, başvuru adresinin ve formunun yazdığı resmî ilan metnini açar.'}</p>${x.alt?`<p><b>Bu ilanın şartları resmî formdan değil, haberden alındı:</b> <a href="${esc(x.alt.u)}" target="_blank" rel="noopener">${esc(x.alt.a)}</a>. Fark varsa resmî form geçerlidir.</p>`:''}<p class="meta">Kaynak: ${esc(x.rs)}${x.tam?'':'. Şartların bir kısmı henüz işlenmedi, metni oku.'}</p><p><a href="${esc(x.url)}" target="_blank" rel="noopener">Resmî ilan metnini aç</a></p><p class="meta">Bilgi yanlış mı? <a href="${esc(hataP(x))}">Hatalı bilgiyi bildir</a> veya ${EPOSTA} adresine yaz.</p></div></div>
 <div class="dalt">${off&&!tk[x.id]?'<b>Bu ilana başvuramazsın. Nedeni yukarıda yazıyor.</b>':`<select data-tk="${esc(x.id)}" id="tk-${esc(x.id)}" aria-label="Takip durumu">${[['','Takip etme'],['kayit','Kaydettim'],['basvurdum','Başvurdum']].map(([k,t])=>`<option value="${k}"${(tk[x.id]||'')===k?' selected':''}>${t}</option>`).join('')}</select>${b}`}</div>`}
 /* Pencereler: telefonun geri tuşu pencereyi kapatır */
-const pAc=d=>{d.showModal();d.scrollTop=0;try{history.pushState({p:1},'')}catch{}},pKapa=d=>{d.close();try{if(history.state?.p)history.back()}catch{}};
-addEventListener('popstate',()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
+const pAc=d=>{d.showModal();d.scrollTop=0;try{history.pushState({p:1,v:history.state?.v},'')}catch{}},pKapa=d=>{d.close();try{if(history.state?.p)history.back()}catch{}};
+addEventListener('popstate',e=>{const D=document.querySelectorAll('dialog[open]');if(D.length){D.forEach(d=>d.close());return}const v=e.state?.v||'ilan';if(v===gorunum)return;const y=yerS[v]||0;geriden=true;gez(v);geriden=false;scrollTo(0,y)});try{history.scrollRestoration='manual'}catch{}
 for(const d of[$('suz'),$('det')]){d.addEventListener('cancel',e=>{e.preventDefault();pKapa(d)});d.addEventListener('click',e=>{if(e.target===d&&d.id==='suz')pKapa(d)})}
 $('suzAc').onclick=()=>pAc($('suz'));$('suzK').onclick=()=>pKapa($('suz'));$('suzT').onclick=()=>{for(const i in FL)$(i).value=FL[i];ciz()};$('detK').onclick=()=>pKapa($('det'));$('detP').onclick=()=>{const x=ilan.find(y=>y.id===acikId);if(x)paylas(x)};
 $('yeniB').onclick=()=>{yalYeni=!yalYeni;if(yalYeni)tab='tum';ciz()};
-$('gir').onclick=()=>{gez('profil');scrollTo(0,0);$('edu1').focus({preventScroll:true})};
-document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){gez(b.dataset.v);scrollTo(0,0)}};
+$('gir').onclick=()=>{gezT=true;gez('profil');gezT=false;scrollTo(0,0);$('edu1').focus({preventScroll:true})};
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){gezT=true;gez(b.dataset.v);gezT=false;scrollTo(0,0)}};
+var gezT=false;
+window.AM={esc,LS,nrm,trh,fark,msg:t=>msg(t),ehl:p=>eh(p),profil:()=>pr,kisi:()=>typeof K==='undefined'?'1':K.a,ac:d=>pAc(d),kapa:d=>pKapa(d),adres:()=>{const u=typeof VURL!=='undefined'?VURL:window.VERI_ADRESI||'';return u&&u.replace(/\/?$/,'/')},puanYaz:(t,v)=>{if(pr&&+pr[t]!==v){pr={...pr,[t]:String(v)};yaz(pr);sakla('profil',pr)}}};
 
 /* Yeni: ilanın bu telefonda ilk görüldüğü an saklanır; ilk açılıştaki liste yeni sayılmaz */
 let gorulen=null,gorulenL=null,yalYeni=false;
@@ -332,7 +335,7 @@ $('belF').onsubmit=async e=>{e.preventDefault();const say=()=>ilan.filter(x=>can
 $('duzenle').onclick=()=>{belKapa();yaz(pr);$('kayit').hidden=false;$('ozet').hidden=true;scrollTo(0,0);$('edu'+pr.edu).focus({preventScroll:true})};
 $('vazgec').onclick=()=>{dirty=false;gor()};
 $('sil').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.s){b.dataset.s=1;b.textContent='Eminim, profil ve takibi sil';setTimeout(()=>{delete b.dataset.s;b.textContent='Kaydımı sil'},5000);return}
- const r=[await sakla('profil',null),await sakla('takip',null)];LS.set('kie-profil',null);LS.set('kie-takip',null);if(!r.every(Boolean)){msg('Silinemedi, tekrar dene.');return}if(K.l.length>1){kisiSil();return}pr=null;tk={};tab=onTab='tum';yaz(null);gor();gez('ilan');msg('Kaydın silindi.')};
+ const r=[await sakla('profil',null),await sakla('takip',null)];LS.set('kie-profil',null);LS.set('kie-takip',null);{const t=LS.get('kie-tercih');if(t){delete t[AM.kisi()];LS.set('kie-tercih',t)}}if(!r.every(Boolean)){msg('Silinemedi, tekrar dene.');return}if(K.l.length>1){kisiSil();return}pr=null;tk={};tab=onTab='tum';yaz(null);gor();gez('ilan');msg('Kaydın silindi.')};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]'),a=e.target.closest('[data-ac]');const l=e.target.closest('[data-lv]'),q=e.target.closest('[data-rk]');if(q){tab='tum';$('frisk').value=q.dataset.rk;$('sira').value='risk';ciz();document.querySelector('main').scrollIntoView()}if(l){lv=l.dataset.lv;const y=$('duzey').scrollLeft;ciz();$('duzey').scrollLeft=y;document.querySelector(`[data-lv="${lv}"]`).focus({preventScroll:true})}if(t){tab=t.dataset.tab;ciz()}if(a){acikId=a.dataset.ac;detay();pAc($('det'))}});
 document.addEventListener('change',async e=>{const i=e.target.dataset?.tk;if(!i)return;const v=e.target.value;v?tk[i]=v:delete tk[i];ciz();$('tk-'+i)?.focus({preventScroll:true});
  if(db)sirayla(async()=>{try{const s=await doc('takip').get(),d=s.exists?{...s.data()}:{};v?d[i]=v:delete d[i];await doc('takip').set(d);msg('')}catch{msg('Takip kaydedilemedi, tekrar dene.')}});else if(!LS.set('kie-takip',tk))msg('Takip kaydedilemedi.')});
@@ -366,6 +369,7 @@ const yenile=async()=>{const u=window.VERI_ADRESI;if(!u||Date.now()-bak<6e5)retu
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)yenile()});
 }
 </script>
+<script src="tercih.js"></script>
 <script src="bildirim.js"></script>
 <script src="web-bildirim.js"></script>
 <script>

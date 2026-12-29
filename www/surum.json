@@ -1,10 +1,10 @@
 {
- "no": 10,
+ "no": 13,
  "hemen": false,
- "metin": "Kamu İlan uygulamasının yeni adı: Atanır mıyım? Bilgilerin aynen duruyor.",
+ "metin": "Tercih robotu geldi: ÖSYM atamalarında bölümüne ve puanına uyan kadroları gör, tercih listeni hazırla.",
  "liste": [
-  "Kamu İlan uygulamasının yeni adı: Atanır mıyım?",
-  "Kayıtlı bilgilerin ve takip ettiğin ilanlar aynen duruyor.",
-  "Ana ekrandaki simgenin altında eski ad kalabilir. Uygulama yine de aynı, silmene gerek yok."
+  "Tercih robotu geldi. Alttaki Tercih düğmesinden bölümüne ve puanına uyan kadroları görüp tercih listeni hazırlayabilirsin.",
+  "Nitelik kodları açıklamasıyla yazıyor, uymayanlar kırmızı görünüyor.",
+  "Geri tuşu artık uygulamadan çıkmıyor, bir önceki ekrana dönüyor."
  ]
 }
