@@ -153,7 +153,11 @@ async function sec_(k){don=k;sk='u';D=null;TB=null;yuk='';goz=30;goz2=30;LS.set(
  if(don!==k)return;D={...d,durum:x.durum==='acik'?'acik':'sonuc'};TB=t}catch{if(don===k)yuk='Kadrolar yüklenemedi. İnternetini kontrol et, sonra döneme tekrar dokun.'}ciz()}
 /* Ana ekrandaki kutucuk: tercihleri açık merkezi atamalar (liste.json, isteğe bağlı "kutu" metni) */
 let zL=0,surer=null;const bugun=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-function kutu(){const A=(L||[]).filter(x=>x.durum==='acik'&&(!x.son||x.son>=bugun()));ku.innerHTML=A.map(x=>`<button type="button" data-ku="${esc(x.kod)}"><span>${esc(x.kutu||x.ad.replace(/ \(.*$/,'')+' merkezi ataması yayınlandı')}</span><i aria-hidden="true">›</i></button>`).join('');ku.hidden=!A.length||!document.querySelector('nav [data-v=ilan][aria-current]')}
+function kutu(){const A=(L||[]).filter(x=>x.durum==='acik'&&(!x.son||x.son>=bugun()));ku.innerHTML=A.map(x=>`<button type="button" data-ku="${esc(x.kod)}"><span>${esc(x.kutu||x.ad.replace(/ \(.*$/,'')+' merkezi ataması yayınlandı')}</span><i aria-hidden="true">›</i></button>`).join('');ku.hidden=!A.length||!document.querySelector('nav [data-v=ilan][aria-current]');sigdir()}
+/* Uzun kurum adı da tek satıra sığsın: önce yazı küçülür, yetmezse "merkezi" düşer */
+function sigdir(){if(ku.hidden)return;for(const e of ku.querySelectorAll('span')){const t=e.dataset.t??=e.textContent;e.textContent=t;e.style.fontSize='';const o=parseFloat(getComputedStyle(e).fontSize),sig=m=>{for(let f=o;f>=m;f-=.25){e.style.fontSize=f+'px';if(gen(e)<=e.getBoundingClientRect().width-1.5)return 1}};if(!sig(12)){e.textContent=t.replace(' merkezi ataması',' ataması');sig(11)}}}
+const gen=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width};
+addEventListener('resize',sigdir);document.fonts?.ready.then(sigdir);document.fonts?.addEventListener?.('loadingdone',sigdir);
 ku.onclick=e=>{const k=e.target.closest('button')?.dataset.ku;if(!k)return;const b=don!==k||!D;if(b){don=k;D=null}nb.click()};
 new MutationObserver(kutu).observe(document.querySelector('nav'),{subtree:true,attributes:true,attributeFilter:['aria-current']});
 const listeAl=()=>surer??=(async()=>{try{L=await al('liste.json');zL=Date.now();kutu()}finally{surer=null}})();
