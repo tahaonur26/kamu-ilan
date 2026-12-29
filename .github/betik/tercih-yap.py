@@ -25,7 +25,7 @@ def kadrolar(f):
   for r in tablolar(f):
     b=bas(r)
     if b[0].startswith('ÖSYM'):
-      c=dict(kod=0,kurum=sut(b,'KURUM'),un=sut(b,'KADRO-','KADRO','POZİSYON ÜN','ÜNVAN','UNVAN'),il=next(i for i,x in enumerate(b) if x in('İL','İL ADI')),ilce=next((i for i,x in enumerate(b) if x in('İLÇE','İLÇE ADI')),None),bir=sut(b,'BİRİM'),tes=sut(b,'TEŞKİLAT'),ad=sut(b,'ADET','POZİSYON SAYI','KONTENJAN'),ist=sut(b,'İSTİHDAM'),ac=sut(b,'AÇIKLAMA'),nit=[i for i,x in enumerate(b) if re.match(r'N[İI]T',x)])
+      c=dict(kod=0,kurum=sut(b,'KURUM'),un=sut(b,'KADRO-','KADRO','POZİSYON ÜN','ÜNVAN','UNVAN'),il=next(i for i,x in enumerate(b) if x in('İL','İL ADI')),ilce=next((i for i,x in enumerate(b) if x in('İLÇE','İLÇE ADI')),None),bir=sut(b,'BİRİM'),tes=sut(b,'TEŞKİLAT'),ad=sut(b,'ADET','POZİSYON SAYI','KONTENJAN'),ist=sut(b,'İSTİHDAM'),ac=sut(b,'AÇIKLAMA'),nit=[i for i,x in enumerate(b) if re.match(r'N[İI]T|\d$',x)])
       assert None not in(c['kurum'],c['un'],c['ad']) and c['nit'],b;continue
     if re.fullmatch(r'\d{9}',b[0]):
       g=lambda k:duz(r[c[k]]) if c[k] is not None else ''
@@ -113,13 +113,13 @@ if __name__=='__main__':
   def no(L,v):
     if v not in L:L.append(v)
     return L.index(v)
-  IL={'HAKKARİ':'Hakkâri'}
+  IL={'HAKKARİ':'Hakkâri','MERKEZ':'Ankara'}
   for d,t in T.items():
     for x in t:
       p=P.get(x['kod'])
       if P and not p:raise SystemExit(f"Puanı bulunamayan kadro: {x['kod']}")
       if p and p[0]!=x['ad']:raise SystemExit(f"Kontenjan tutmuyor: {x}")
-      R.append([int(x['kod']),int(d),no(KU,baslik(x['kurum'])),no(UN,baslik(x['un'])),IL.get(x['il'],baslik(x['il'])),baslik(x['ilce']),baslik(x['bir']),x['ad'],' '.join(x['nit']),no(AC,x['ac']),no(IS,baslik(x['ist'])),p[2] if p else None,p[3] if p else None])
+      R.append([int(x['kod']),int(d),no(KU,baslik(x['kurum'])),no(UN,baslik(x['un'])),IL.get(x['il'],baslik(x['il'])),baslik(x['ilce']),'Merkez teşkilatı' if x['il']=='MERKEZ' and not x['bir'] else baslik(x['bir']),x['ad'],' '.join(x['nit']),no(AC,x['ac']),no(IS,baslik(x['ist'])),p[2] if p else None,p[3] if p else None])
   assert len({r[0] for r in R})==len(R)
   if A.get('toplam'):
     for d,n in A['toplam'].items():
