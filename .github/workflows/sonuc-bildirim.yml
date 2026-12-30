@@ -1,0 +1,23 @@
+name: Sonuç bildirimi
+on:
+  push:
+    branches: [main]
+    paths: ['www/tercih/sonuclar.json', '.github/betik/sonuc-bildir.mjs', '.github/workflows/sonuc-bildirim.yml']
+  schedule:
+    - cron: '37 5 * * *' # 08.37, gece bekleyenler
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: sonuc-bildirim }
+jobs:
+  gonder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --ignore-scripts --no-package-lock --prefix .github/betik web-push@3.6.7
+      - run: node .github/betik/sonuc-bildir.mjs
+        env:
+          FIREBASE_SUNUCU: ${{ secrets.FIREBASE_SUNUCU }}

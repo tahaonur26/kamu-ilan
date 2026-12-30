@@ -162,12 +162,13 @@ const sonuc=()=>SN.filter(x=>x&&x.k&&x.b&&/^20\d\d-(0[1-9]|1[0-2])(-[0-3]\d)?$/.
 function sncL(q){const w=nrm(q).split(/\s+/).filter(Boolean),A=sonuc().filter(x=>{const h=nrm([x.k,x.b,x.tur,x.n].join(' '));return w.every(y=>h.includes(y))});
  $('sL').innerHTML=A.map(x=>`<li><p class="tu">${esc(x.tur||'Sonuç')}</p><h3>${esc(x.k)}</h3><p>${esc(x.b)}</p><p class="meta">${x.t===bugun()?'Bugün açıklandı':'Açıklandı: '+esc(sTar(x.t))}</p>${x.n?`<p>${esc(x.n)}</p>`:''}<div class="act">${guv(x.sor)?`<a href="${esc(x.sor)}" target="_blank" rel="noopener">Sonucuma bak</a>`:''}<a href="${esc(x.url)}" target="_blank" rel="noopener">Resmî duyuruyu aç</a></div></li>`).join('')||'<li>Bu aramada sonuç yok. Kurumun adını kısaltıp dene.</li>'}
 function sncC(q){$('dsnc').querySelector('.dic').innerHTML=`<div class="dl"><h2>Sonucu açıklanan ilanlar</h2><p class="meta">Yeni açıklanan en üstte. Kişisel sonucun yalnızca kurumun kendi sayfasında görünür.</p></div><label class="f"><span>Kurum veya kadro ara</span><input id="sAra" type="search" autocomplete="off" placeholder="Örn. Tarım, güvenlik"></label><ul id="sL"></ul>`;$('sAra').oninput=e=>sncL(e.target.value);sncL(q)}
+const sncAc=()=>{if($('dsnc').open)return;sncC('');AM.ac($('dsnc'));$('dsnc').scrollTop=0};
 async function sncAl(){if(Date.now()-zS<6e5)return;const e=zS;zS=Date.now();try{const y=await al('sonuclar.json');if(Array.isArray(y)){SN=y;kutu()}}catch{zS=e}}
 /* Uzun kurum adı da tek satıra sığsın: önce yazı küçülür, yetmezse "merkezi" düşer */
 function sigdir(){if(ku.hidden)return;for(const e of ku.querySelectorAll('span')){const t=e.dataset.t??=e.textContent;e.textContent=t;e.style.fontSize='';const o=parseFloat(getComputedStyle(e).fontSize),sig=m=>{for(let f=o;f>=m;f-=.25){e.style.fontSize=f+'px';if(gen(e)<=e.getBoundingClientRect().width-1.5)return 1}};if(!sig(12)){e.textContent=t.replace(' merkezi ataması',' ataması');sig(11)}}}
 const gen=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width};
 addEventListener('resize',sigdir);document.fonts?.ready.then(sigdir);document.fonts?.addEventListener?.('loadingdone',sigdir);
-ku.onclick=e=>{if(e.target.closest('[data-sn]')){sncC('');AM.ac($('dsnc'));$('dsnc').scrollTop=0;return}const k=e.target.closest('button')?.dataset.ku;if(!k)return;const b=don!==k||!D;if(b){don=k;D=null}nb.click()};
+ku.onclick=e=>{if(e.target.closest('[data-sn]')){sncAc();return}const k=e.target.closest('button')?.dataset.ku;if(!k)return;const b=don!==k||!D;if(b){don=k;D=null}nb.click()};
 new MutationObserver(kutu).observe(document.querySelector('nav'),{subtree:true,attributes:true,attributeFilter:['aria-current']});
 const listeAl=()=>surer??=(async()=>{try{L=await al('liste.json');zL=Date.now();kutu()}finally{surer=null}})();
 /* Uygulama açık kalmış olsa da dönem listesi yenilenir */
@@ -176,5 +177,7 @@ async function tazele(){if(!L)return listeAl().catch(()=>{});if(Date.now()-zL<6e
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tazele();sncAl()}});
 async function ac(){if(!L){ciz();try{await listeAl()}catch{yuk='Tercih dönemleri yüklenemedi. İnternetini kontrol et ve yeniden aç.';ciz();return}}if(D)ciz();else{const e=LS.get('kie-tdon');await sec_((L.find(x=>x.kod===don)||L.find(x=>x.durum==='acik')||L.find(x=>x.kod===e)||L[0]).kod)}}
 AM.tercih={ac,yenile(){if(!sec.hidden){$('tForm').hidden=true;delete $('tForm').dataset.d;ciz()}}};
-tazele();sncAl();
+tazele();const ilkS=sncAl();
+/* Sonuç bildirimine dokununca */
+AM.sonucAc=async()=>{await ilkS;if(!sonuc().length)return false;sncAc();return true};
 })();

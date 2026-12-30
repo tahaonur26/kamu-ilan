@@ -19,6 +19,7 @@
   const goster = async u => {
     const q = new URL(u, location.href).searchParams;
     if (q.get('b') === 'surum') { surumGoster(await json('surum.json')); return true }
+    if (q.get('b') === 'sonuc') { for (let i = 0; i < 50 && !window.AM?.sonucAc; i++) await new Promise(r => setTimeout(r, 100)); return !!await window.AM?.sonucAc?.() }
     if (q.get('b') !== 'ilan') return false;
     const ids = (q.get('i') || '').split(','), L = (await json('ilanlar.json')).filter(x => ids.includes(x.id)); if (!L.length) return false;
     pencere(L.length === 1 ? 'Yeni kamu ilanı' : 'Yeni kamu ilanları', L.map(x => {
