@@ -1,9 +1,8 @@
 {
- "no": 15,
+ "no": 16,
  "hemen": false,
- "metin": "Yeni sekme: Bugün eklenen. O gün listeye giren ilanların hepsini tek yerde gör.",
+ "metin": "Yeni: Sonucu açıklanan ilanlar. Açıklanan alım sonuçlarına ana ekrandan bakabilirsin.",
  "liste": [
-  "Ana ekranda en başa \"Bugün eklenen\" sekmesi geldi. O gün listeye giren ilanlar burada görünüyor.",
-  "Sekmeler arasında geçişi durduran hata düzeltildi, tek bir hatalı ilan artık listeyi etkilemiyor."
+  "Ana ekrana \"Sonucu açıklanan ilanlar\" satırı geldi. Dokununca açıklanan sonuçlar ve resmî bağlantıları açılıyor."
  ]
 }
