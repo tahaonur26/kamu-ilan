@@ -53,7 +53,16 @@
   "t": "2026-12-24",
   "tur": "Yedek sonucu",
   "url": "https://dosim.ktb.gov.tr/TR-481287/72-sozlesmeli-personel-alimi-yedek-adaylari-hakkinda-duyuru-24122026.html",
-  "n": "Belge teslim süresi 30 Aralık'ta bitiyor. Postayla gönderilenlerin de o güne kadar ulaşması gerekiyor."
+  "n": "Belge teslim süresi 30 Aralık'ta bitti."
+ },
+ {
+  "id": "trabzon-yedek-4b",
+  "k": "Trabzon Üniversitesi",
+  "b": "4/B büro ve destek personeli, yedekten çağrılanlar",
+  "t": "2026-12-24",
+  "tur": "Yedek sonucu",
+  "url": "https://personel.trabzon.edu.tr/Duyuru",
+  "n": "Belgeler 7 Ocak 2027'ye kadar teslim edilecek. Listede 24 Aralık tarihli duyuruya bak."
  },
  {
   "id": "tarim-128",
@@ -63,7 +72,7 @@
   "tur": "Yerleştirme sonucu",
   "url": "https://www.tarimorman.gov.tr/Sayfalar/Detay.aspx?OgeId=2770&Liste=Duyuru",
   "sor": "https://kariyerkapisi.gov.tr/isealim",
-  "n": "Asıl adayların belgelerini elden verme süresi 30 Aralık'ta bitiyor. Posta ve kargo kabul edilmiyor."
+  "n": "Asıl adayların belgelerini elden verme süresi 30 Aralık'ta bitti."
  },
  {
   "id": "ankara-uni-destek01",
@@ -151,6 +160,24 @@
   "n": "Büro, müze görevlisi, inşaat mühendisi ve güvenlik."
  },
  {
+  "id": "samsun-yedek-4b",
+  "k": "Samsun Üniversitesi",
+  "b": "4/B sözleşmeli personel, onuncu yedek listesi",
+  "t": "2026-11-25",
+  "tur": "Yedek sonucu",
+  "url": "https://pdb.samsun.edu.tr/sozlesmeli-personel-alimi-10-yedek-aday-duyurusu-27072026-tarihli-ve-33322-sayili-resmi-gazete/",
+  "n": "Şahsen başvuru süresi 2 Aralık'ta bitti."
+ },
+ {
+  "id": "atauni-4b-2026-1",
+  "k": "Atatürk Üniversitesi",
+  "b": "4/B sözleşmeli personel (2026-1)",
+  "t": "2026-11-23",
+  "tur": "Nihai sonuç",
+  "url": "https://atauni.edu.tr/ataturk-universitesi-4-b-sozlesmeli-personel-alimi-yedekten-yerlesen-listesi-2026-1-2/",
+  "n": "Bağlantıda yedekten yerleşenlerin listesi var. Onların belge teslimi 21 Aralık'ta bitti."
+ },
+ {
   "id": "cte-334",
   "k": "Adalet Bakanlığı, Ceza ve Tevkifevleri",
   "b": "334 sözleşmeli personel",
@@ -168,5 +195,23 @@
   "url": "https://www.osym.gov.tr/2026-kpss-on-lisans-sinavi-sinav-sonuclari-aciklandi",
   "sor": "https://sonuc.osym.gov.tr",
   "n": "T.C. kimlik numaran ve aday şifrenle bakılır."
+ },
+ {
+  "id": "etu-4b-2026",
+  "k": "Erzurum Teknik Üniversitesi",
+  "b": "4/B sözleşmeli personel",
+  "t": "2026-10-26",
+  "tur": "Nihai sonuç",
+  "url": "https://erzurum.edu.tr/duyuru/4b-sozlesmeli-personel-alm-on-degerlendirme-sonucu1",
+  "n": "Asıl adayların belge teslimi 7 Aralık'ta bitti."
+ },
+ {
+  "id": "mersin-itfaiye-50",
+  "k": "Mersin Büyükşehir Belediyesi",
+  "b": "50 itfaiye eri",
+  "t": "2026-10-13",
+  "tur": "Sınav sonucu",
+  "url": "https://mersin.bel.tr/ilan/itfaiye-eri-alimi-sinav-sonuclari-2026",
+  "n": "Asıl ve yedek listeleri sayfada. İstenen belgeler belediyenin sitesinde ayrıca duyurulacaktı."
  }
 ]
