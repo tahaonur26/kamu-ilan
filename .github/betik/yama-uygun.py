@@ -6,7 +6,7 @@ def r(a,b):
     if s.count(a)!=1:raise SystemExit(f'{s.count(a)} kez: {a[:80]}')
     s=s.replace(a,b)
 r("['u','Uygun'],","['u','Sana uygun'],")
-r(".tabs:empty{display:none}",".tabs{align-items:center}.tabs [data-tab=u]{min-height:54px;border-radius:27px;padding:0 20px;font-size:19px;font-weight:700;background:var(--tint);color:var(--ink);border:2px solid var(--blue)}.tabs [data-tab=u][aria-pressed=true]{background:var(--blue);color:var(--on)}.tabs:empty{display:none}")
+r(".tabs:empty{display:none}",".tabs{align-items:center}.tabs [data-tab=u]{min-height:54px;border-radius:27px;padding:0 20px;font-size:19px;font-weight:700;background:var(--tint);color:var(--ink);border:2px solid var(--blue)}.tabs [data-tab=u][aria-pressed=true]{background:var(--blue);color:var(--on)}.tabs [data-tab=u]::before{content:\"✓\";margin-right:8px}.tabs:empty{display:none}")
 i=s.index("$('tabs').innerHTML=T.map(");j=s.index(".join('')",i)+len(".join('')")
 s=s[:j]+";sekG()"+s[j:]
 r("let gorulen=null,gorulenL=null,yalYeni=false;","""let gorulen=null,gorulenL=null,yalYeni=false;
