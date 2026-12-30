@@ -13,14 +13,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: { ref: main }
+        with: { ref: main, fetch-depth: 0 }
       - run: node .github/betik/denetle.mjs
-      - name: Onarım varsa gönder
+      - run: node .github/betik/eklenme.mjs
+      - name: Değişiklik varsa gönder
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          git diff --quiet && exit 0
+          git add www/ilanlar.json www/eklenme.json
+          git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -qam "İlan listesi: tanınmayan kod onarıldı"
+          git commit -qm "İlan listesi: eklenme günleri ve denetim"
           git pull --rebase -q && git push
           gh api -X POST repos/${{ github.repository }}/pages/builds || true

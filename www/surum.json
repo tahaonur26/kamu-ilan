@@ -1,9 +1,9 @@
 {
- "no": 14,
+ "no": 15,
  "hemen": false,
- "metin": "Sağlık Bakanlığı merkezi ataması artık ana ekranda. Kutucuğa dokun, bölümüne ve puanına uyan kadroları gör.",
+ "metin": "Yeni sekme: Bugün eklenen. O gün listeye giren ilanların hepsini tek yerde gör.",
  "liste": [
-  "ÖSYM'de tercihleri açık olan merkezi atamalar ana ekranın üstünde görünüyor. Dokununca tercih robotu açılıyor.",
-  "Uygulama açık kalsa bile tercih dönemleri kendiliğinden yenileniyor."
+  "Ana ekranda en başa \"Bugün eklenen\" sekmesi geldi. O gün listeye giren ilanlar burada görünüyor.",
+  "Sekmeler arasında geçişi durduran hata düzeltildi, tek bir hatalı ilan artık listeyi etkilemiyor."
  ]
 }
