@@ -38,6 +38,24 @@
   "n": "T.C. kimlik numaran ve aday şifrenle bakılır."
  },
  {
+  "id": "akdeniz-yedek-4b",
+  "k": "Akdeniz Üniversitesi",
+  "b": "4/B sözleşmeli personel, üçüncü yedek listesi",
+  "t": "2026-12-25",
+  "tur": "Yedek sonucu",
+  "url": "https://personel.akdeniz.edu.tr/tr/duyuru/31082026_tarihli_akdeniz_universitesi_sozlesmeli_657_s_k__4b_personel_alim_ilani_sonucu_yedek3-20245",
+  "n": "Belgeler 11 Ocak 2027 mesai bitimine kadar elden teslim edilecek."
+ },
+ {
+  "id": "dosim-72",
+  "k": "Kültür ve Turizm Bakanlığı, DÖSİM",
+  "b": "72 sözleşmeli personel, yedekten yerleşenler",
+  "t": "2026-12-24",
+  "tur": "Yedek sonucu",
+  "url": "https://dosim.ktb.gov.tr/TR-481287/72-sozlesmeli-personel-alimi-yedek-adaylari-hakkinda-duyuru-24122026.html",
+  "n": "Belge teslim süresi 30 Aralık'ta bitiyor. Postayla gönderilenlerin de o güne kadar ulaşması gerekiyor."
+ },
+ {
   "id": "tarim-128",
   "k": "Tarım ve Orman Bakanlığı",
   "b": "128 sözleşmeli personel",
@@ -114,6 +132,15 @@
   "n": "7.615 kişilik alım. Asıl adayların belge teslimi 22 Aralık'ta bitti."
  },
  {
+  "id": "akdeniz-isci",
+  "k": "Akdeniz Üniversitesi",
+  "b": "Sürekli işçi, hayvan bakıcısı ve tarım işçisi",
+  "t": "2026-12-04",
+  "tur": "Nihai sonuç",
+  "url": "https://personel.akdeniz.edu.tr/tr/duyuru/t_c__akdeniz_universitesi_rektorlugunden_surekli_isci_alim_ilani_atanmaya_hak_kazanan_aday_listesi-20085",
+  "n": "Asıl adayların belge teslimi 7-11 Aralık'taydı."
+ },
+ {
   "id": "milli-saraylar-158",
   "k": "Millî Saraylar",
   "b": "158 sözleşmeli personel",
@@ -131,5 +158,15 @@
   "tur": "Yerleştirme sonucu",
   "url": "https://cte.adalet.gov.tr/Home/SayfaDetay/334-sozlesmeli-personel-yerlestirme-sonuclarina-iliskin-duyuru19112026033155",
   "n": "Sorgulama ekranı duyuru sayfasının altında. Yedekler ayrıca duyurulacak."
+ },
+ {
+  "id": "kpss-onlisans-2026",
+  "k": "ÖSYM",
+  "b": "2026 KPSS Ön Lisans Sınavı",
+  "t": "2026-10-30",
+  "tur": "Sınav sonucu",
+  "url": "https://www.osym.gov.tr/2026-kpss-on-lisans-sinavi-sinav-sonuclari-aciklandi",
+  "sor": "https://sonuc.osym.gov.tr",
+  "n": "T.C. kimlik numaran ve aday şifrenle bakılır."
  }
 ]
