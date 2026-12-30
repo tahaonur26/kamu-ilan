@@ -16,6 +16,9 @@ if (OLAY === 'gunluk') {
   const g = JSON.parse(readFileSync('.github/betik/duyuru.json', 'utf8'));
   veri = { tur: 'duyuru' };
   gorunen = { notification: { title: g.baslik, body: g.metin }, ek: { ttl: '86400s', notification: { channel_id: 'surum', icon: 'ic_bildirim', color: '#5f7552', tag: 'duyuru' } } };
+} else if (OLAY === 'sayfa') {
+  // Kurulum gerektirmeyen ekran yenilemesi (www/android-sayfa.txt); telefon sessizce indirir, imzasına bakar.
+  veri = { tur: 'sayfa' };
 } else if (OLAY === 'release') {
   if (!/^android-1\.\d{1,6}$/.test(SURUM_ETIKETI || '')) { console.log('Android sürümü değil.'); process.exit(0); }
   veri = { tur: 'surum' };

@@ -1,0 +1,18 @@
+name: Android ekran yenilemesi
+# www/android-sayfa.txt değişince telefonlara "yeni ekranı al" işareti gönderir. APK kurulmaz, bildirim gösterilmez.
+on:
+  push:
+    branches: [main]
+    paths: ['www/android-sayfa.txt']
+permissions:
+  contents: read
+concurrency: { group: android-sayfa }
+jobs:
+  gonder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node .github/betik/android-bildir.mjs
+        env: { OLAY: sayfa, FIREBASE_SUNUCU: '${{ secrets.FIREBASE_SUNUCU }}' }

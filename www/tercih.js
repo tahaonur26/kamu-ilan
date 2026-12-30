@@ -180,4 +180,6 @@ AM.tercih={ac,yenile(){if(!sec.hidden){$('tForm').hidden=true;delete $('tForm').
 tazele();const ilkS=sncAl();
 /* Sonuç bildirimine dokununca */
 AM.sonucAc=async()=>{await ilkS;if(!sonuc().length)return false;sncAc();return true};
+/* Android: liste göründüyse ekran sağlam açılmıştır (Sayfa.java) */
+if(window.Kopru?.hazir){const e=Kopru.ekran?.(),y=$('surumN');if(e&&y)y.textContent+=', ekran '+e;let n=0;const h=setInterval(()=>{if(document.querySelector('#liste > li,#tabs button')){clearInterval(h);try{Kopru.hazir()}catch{}}else if(++n>300)clearInterval(h)},100)}
 })();
