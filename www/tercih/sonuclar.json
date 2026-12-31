@@ -19,6 +19,15 @@
   "n": "Asıl adaylar belgelerini 31 Aralık mesai bitimine kadar elden verecek. Ardından mülakat var."
  },
  {
+  "id": "aku-yedek-4b",
+  "k": "Afyon Kocatepe Üniversitesi",
+  "b": "4/B sözleşmeli personel (2026-2), dördüncü yedek listesi",
+  "t": "2026-12-28",
+  "tur": "Yedek sonucu",
+  "url": "https://personel.aku.edu.tr/2026/12/28/2026-2-sozlesmeli-personel-alimi-4-yedek-liste/",
+  "n": "Destek personeli ve sağlık teknikeri listeleri ayrı. İstenen belgeler duyuru sayfasında."
+ },
+ {
   "id": "omu-yedek-4b",
   "k": "Ondokuz Mayıs Üniversitesi",
   "b": "4/B sözleşmeli personel, yedekten çağrılanlar",
@@ -158,6 +167,16 @@
   "url": "https://www.millisaraylar.gov.tr/Kurumsal/DuyuruDetay/2251/158-SOZLESMELI-PERSONEL-ALIMI-ILANI-SOZLU-SINAV-SONUCLARI-DUYURUSU",
   "sor": "https://kariyerkapisi.gov.tr/isealim",
   "n": "Büro, müze görevlisi, inşaat mühendisi ve güvenlik."
+ },
+ {
+  "id": "ticaret-bilisim-2026",
+  "k": "Ticaret Bakanlığı",
+  "b": "Sözleşmeli bilişim personeli",
+  "t": "2026-11-30",
+  "tur": "Sözlü sınav sonucu",
+  "url": "https://personel.ticaret.gov.tr/duyurular/sozlesmeli-bilisim-personeli-sozlu-uygulamali-sinav-sonuclarina-iliskin-duyuru-30-11-2026",
+  "sor": "https://kariyerkapisi.gov.tr/isealim",
+  "n": "Belgelerin internetten yüklenme süresi 11 Aralık'ta bitti."
  },
  {
   "id": "samsun-yedek-4b",
