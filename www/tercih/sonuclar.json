@@ -16,7 +16,7 @@
   "t": "2026-12-28",
   "tur": "Kura sonucu",
   "url": "https://www.tarimorman.gov.tr/Sayfalar/Detay.aspx?OgeId=2773&Liste=Duyuru",
-  "n": "Asıl adaylar belgelerini 31 Aralık mesai bitimine kadar elden verecek. Ardından mülakat var."
+  "n": "Asıl adayların belge teslim süresi 31 Aralık'ta bitti. Ardından mülakat var."
  },
  {
   "id": "aku-yedek-4b",
@@ -93,6 +93,15 @@
   "n": "44 asıl, 132 yedek. Yedek sıralaması itiraz üzerine değişti. Belge tarihleri ayrıca duyurulacak."
  },
  {
+  "id": "ktb-502",
+  "k": "Kültür ve Turizm Bakanlığı",
+  "b": "502 sözleşmeli personel, yedekten yerleşenler",
+  "t": "2026-12-16",
+  "tur": "Yedek sonucu",
+  "url": "https://pgm.ktb.gov.tr/TR-481147/502-sozlesmeli-personel-alimi-yedek-adaylar-hakkinda-duyuru-16122026.html",
+  "n": "Belge teslim süresi 30 Aralık'ta bitti."
+ },
+ {
   "id": "tarim-bilisim-13",
   "k": "Tarım ve Orman Bakanlığı",
   "b": "13 sözleşmeli bilişim personeli",
@@ -100,7 +109,7 @@
   "tur": "Sözlü sınav sonucu",
   "url": "https://www.tarimorman.gov.tr/Sayfalar/Detay.aspx?OgeId=2768&Liste=Duyuru",
   "sor": "https://kariyerkapisi.gov.tr/isealim",
-  "n": "Asıl adaylar belgelerinin asıllarını 31 Aralık mesai bitimine kadar teslim edecek."
+  "n": "Asıl adayların belge teslim süresi 31 Aralık'ta bitti."
  },
  {
   "id": "gsb-bilisim-2026",
@@ -120,7 +129,7 @@
   "tur": "Sözlü sınav sonucu",
   "url": "https://personel.meb.gov.tr/www/milli-egitim-bakanligi-sozlesmeli-bilisim-personeli-sozluuygulama-sinavi-sonuclarina-iliskin-duyuru/icerik/1799/tr",
   "sor": "https://kariyerkapisi.gov.tr/isealim",
-  "n": "Asıl adaylar 10 iş günü içinde belgelerinin asıllarıyla başvuracak."
+  "n": "Asıl adaylardan belgelerinin asıllarıyla 10 iş günü içinde başvurmaları istenmişti."
  },
  {
   "id": "meb-akademi-yedek",
