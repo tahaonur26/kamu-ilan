@@ -9,7 +9,7 @@ const yeniler = (eski, yeni) => [...yeni.values()].filter(x => !eski.has(x.id));
 const gun = s => new Date(s + 'T12:00:00Z').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 const yer = x => (x.yer || x.il.map(i => [i])).map(([i, c]) => i === 'Türkiye' ? 'Türkiye geneli' : c ? `${i} / ${c}` : i).slice(0, 3).join(', ');
 export const mesajlar = L => L.length <= TEK_TEK
-  ? L.map(x => ({ title: `Yeni ilan: ${x.b}`, body: `${x.k} · ${yer(x)} · Son başvuru ${gun(x.son)}`, id: x.id }))
+  ? L.map(x => ({ title: `Yeni ilan: ${x.b}`, body: `${x.k} · ${yer(x)} · ${/bekleniyor/.test(x.b) ? "Başvuru tarihi açıklanacak" : "Son başvuru " + gun(x.son)}`, id: x.id }))
   : [{ title: `${L.length} yeni ilan yayınlandı`, body: L.slice(0, 3).map(x => `${x.k}: ${x.b}`).join(', ') + ` ve ${L.length - 3} ilan daha`, id: '' }];
 
 async function anahtar(h) {
