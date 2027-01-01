@@ -28,6 +28,15 @@
   "n": "Destek personeli ve sağlık teknikeri listeleri ayrı. İstenen belgeler duyuru sayfasında."
  },
  {
+  "id": "kmu-yedek-4b",
+  "k": "Karamanoğlu Mehmetbey Üniversitesi",
+  "b": "4/B sözleşmeli personel, yedekten çağrılan destek personeli",
+  "t": "2026-12-28",
+  "tur": "Yedek sonucu",
+  "url": "https://kmu.edu.tr/personel/duyuru/60157/sozlesmeli-personel-alimi-yedek-aday-duyurusu/tr",
+  "n": "Belgeler 4 Ocak 2027 mesai bitimine kadar elden teslim edilecek."
+ },
+ {
   "id": "omu-yedek-4b",
   "k": "Ondokuz Mayıs Üniversitesi",
   "b": "4/B sözleşmeli personel, yedekten çağrılanlar",
@@ -132,6 +141,16 @@
   "n": "Asıl adaylardan belgelerinin asıllarıyla 10 iş günü içinde başvurmaları istenmişti."
  },
  {
+  "id": "milli-saraylar-158",
+  "k": "Millî Saraylar",
+  "b": "158 sözleşmeli personel",
+  "t": "2026-12-11",
+  "tur": "Sözlü sınav sonucu",
+  "url": "https://www.millisaraylar.gov.tr/Kurumsal/DuyuruDetay/2251/158-SOZLESMELI-PERSONEL-ALIMI-ILANI-SOZLU-SINAV-SONUCLARI-DUYURUSU",
+  "sor": "https://kariyerkapisi.gov.tr/isealim",
+  "n": "Büro, müze görevlisi, inşaat mühendisi ve güvenlik."
+ },
+ {
   "id": "meb-akademi-yedek",
   "k": "Millî Eğitim Akademisi",
   "b": "Eğitim ve uygulama merkezleri, sözleşmeli personel",
@@ -166,16 +185,6 @@
   "tur": "Nihai sonuç",
   "url": "https://personel.akdeniz.edu.tr/tr/duyuru/t_c__akdeniz_universitesi_rektorlugunden_surekli_isci_alim_ilani_atanmaya_hak_kazanan_aday_listesi-20085",
   "n": "Asıl adayların belge teslimi 7-11 Aralık'taydı."
- },
- {
-  "id": "milli-saraylar-158",
-  "k": "Millî Saraylar",
-  "b": "158 sözleşmeli personel",
-  "t": "2026-12",
-  "tur": "Sözlü sınav sonucu",
-  "url": "https://www.millisaraylar.gov.tr/Kurumsal/DuyuruDetay/2251/158-SOZLESMELI-PERSONEL-ALIMI-ILANI-SOZLU-SINAV-SONUCLARI-DUYURUSU",
-  "sor": "https://kariyerkapisi.gov.tr/isealim",
-  "n": "Büro, müze görevlisi, inşaat mühendisi ve güvenlik."
  },
  {
   "id": "ticaret-bilisim-2026",
