@@ -5,7 +5,7 @@ import { createSign } from 'node:crypto';
 
 const KONU = 'yeni-ilan', TEK_TEK = 3;
 const oku = s => new Map(JSON.parse(s).map(x => [x.id, x]));
-const yeniler = (eski, yeni) => [...yeni.values()].filter(x => !eski.has(x.id));
+const yeniler = (eski, yeni) => [...yeni.values()].filter(x => !eski.has(x.id) && x.son >= new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' }));
 const gun = s => new Date(s + 'T12:00:00Z').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 const yer = x => (x.yer || x.il.map(i => [i])).map(([i, c]) => i === 'Türkiye' ? 'Türkiye geneli' : c ? `${i} / ${c}` : i).slice(0, 3).join(', ');
 export const mesajlar = L => L.length <= TEK_TEK
